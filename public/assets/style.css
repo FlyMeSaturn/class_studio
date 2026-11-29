@@ -457,6 +457,12 @@ html.library-page { scroll-padding-top: 92px; }
 }
 
 .viewer-shell { padding-top: 30px; }
+.worksheet-previews { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 18px; margin-top: 24px; }
+.worksheet-preview { padding: clamp(14px, 2vw, 24px); background: var(--white); border: 1px solid var(--line); border-radius: 8px; }
+.worksheet-preview h2 { margin: 0 0 16px; font-size: 1.15rem; }
+.worksheet-pages { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+.worksheet-pages a { color: var(--accent); text-align: center; font-size: .9rem; text-underline-offset: 3px; }
+.worksheet-pages img { display: block; width: 100%; height: auto; margin-bottom: 6px; border: 1px solid var(--line); }
 .viewer-heading { margin-bottom: 28px; }
 .viewer-heading > p { color: var(--muted); font-size: .9rem; margin-bottom: 12px; }
 .viewer-heading h1 { font-size: clamp(1.65rem, 3vw, 2.5rem); max-width: 1000px; }

@@ -11,7 +11,9 @@ export const sizeLabel = bytes => bytes < 1024 * 1024 ? `${(bytes / 1024).toFixe
 
 export const resourcePaths = item => [
   ...item.files.map(file => file.path),
-  ...(item.linkGroups || []).flatMap(group => (group.files || []).map(file => file.path)),
+  ...(item.linkGroups || []).flatMap(group => (group.files || []).flatMap(file => [
+    file.path, ...(file.previewPages || []).map(page => page.path),
+  ])),
   ...['photos', 'planPages', 'artifacts'].flatMap(key => (item[key] || []).map(media => media.path)),
   ...(item.videos || []).flatMap(video => [video.path, video.poster]),
   ...(item.webApps || []).flatMap(app => app.manual ? [app.path, app.manual, ...app.manualPages.map(page => page.path)] : [app.path]),
@@ -49,13 +51,17 @@ export async function validateCatalog(data, assetRoot = publicRoot) {
     }
   }
   async function media(item, label) {
-    for (const key of ['photos', 'planPages', 'artifacts']) {
+    for (const key of ['photos', 'planPages', 'artifacts', 'previewPages']) {
       if (item[key] === undefined) continue;
       if (!Array.isArray(item[key])) { errors.push(`${label}.${key}: 배열이 필요합니다.`); continue; }
       if (item.status !== 'published' && item[key].length) errors.push(`${label}: 이미지는 공개 상태에서만 등록할 수 있습니다.`);
       const pictureIds = new Set();
       for (const picture of item[key]) {
-        if (key !== 'planPages') requireText(picture.alt, `${label}.${key}.alt`);
+        if (!picture || typeof picture !== 'object' || typeof picture.path !== 'string') {
+          errors.push(`${label}.${key}: 이미지 경로가 필요합니다.`);
+          continue;
+        }
+        if (key === 'photos' || key === 'artifacts') requireText(picture.alt, `${label}.${key}.alt`);
         if (key === 'photos' && picture.subject !== undefined && (!Array.isArray(item.subjects) || !item.subjects.includes(picture.subject))) {
           errors.push(`${label}.photos.subject: 수업에 포함된 교과가 필요합니다.`);
         }
@@ -99,6 +105,11 @@ export async function validateCatalog(data, assetRoot = publicRoot) {
       validateLinks(group?.links, lesson.status, `${label}.links`);
       if (group?.files !== undefined) {
         await files({status: lesson.status, files: group.files, links: group.links}, `${label}.${id}`);
+        for (const file of Array.isArray(group.files) ? group.files : []) {
+          if (file.previewPages !== undefined) {
+            await media({status: lesson.status, previewPages: file.previewPages}, `${label}.${id}.${file.label}`);
+          }
+        }
       }
     }
   }

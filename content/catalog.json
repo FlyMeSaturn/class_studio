@@ -1348,12 +1348,75 @@
             {
               "label": "학생용 활동지",
               "format": "HWPX",
-              "path": "files/constellation-myth/stellarium/student.hwpx"
+              "path": "files/constellation-myth/stellarium/student.hwpx",
+              "previewPages": [
+                {
+                  "path": "files/constellation-myth/stellarium/student-page-1.webp",
+                  "width": 1785,
+                  "height": 2523
+                },
+                {
+                  "path": "files/constellation-myth/stellarium/student-page-2.webp",
+                  "width": 1785,
+                  "height": 2523
+                }
+              ]
             },
             {
               "label": "교사용 활동지",
               "format": "HWPX",
-              "path": "files/constellation-myth/stellarium/teacher.hwpx"
+              "path": "files/constellation-myth/stellarium/teacher.hwpx",
+              "previewPages": [
+                {
+                  "path": "files/constellation-myth/stellarium/teacher-page-1.webp",
+                  "width": 1785,
+                  "height": 2523
+                },
+                {
+                  "path": "files/constellation-myth/stellarium/teacher-page-2.webp",
+                  "width": 1785,
+                  "height": 2523
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "student-work",
+          "title": "학생 산출물 보기",
+          "position": "last",
+          "links": [
+            {
+              "label": "1반",
+              "url": "https://padlet.com/dduyuu/3-1-s024mxehdpaa32yeo3tz"
+            },
+            {
+              "label": "2반",
+              "url": "https://padlet.com/dduyuu/3-2-s024mxejw58l4ittzn06"
+            },
+            {
+              "label": "3반",
+              "url": "https://padlet.com/dduyuu/3-3-s024mxezsqrsrigrtga1"
+            },
+            {
+              "label": "4반",
+              "url": "https://padlet.com/dduyuu/3-4-s024mxe76iqopc05kw7x"
+            },
+            {
+              "label": "5반",
+              "url": "https://padlet.com/dduyuu/3-5-s024mxdc1n0bb8jw5m8r"
+            },
+            {
+              "label": "6반",
+              "url": "https://padlet.com/dduyuu/3-6-s024mxdgl7vcloa6i8tt"
+            },
+            {
+              "label": "7반",
+              "url": "https://padlet.com/dduyuu/3-7-s024mxdrl93kn6l3bs6e"
+            },
+            {
+              "label": "8반",
+              "url": "https://padlet.com/dduyuu/3-8-s024mvvxbl08q37dkzob"
             }
           ]
         }
@@ -1577,6 +1640,7 @@
         },
         {
           "id": "constellation-worksheet",
+          "position": "first",
           "label": "별자리 융합수업 학습지",
           "title": "별자리 융합수업 학습지",
           "format": "HWPX",

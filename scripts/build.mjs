@@ -161,17 +161,22 @@ function lessonResources(l) {
   const plan = l.files.find(f => f.format === 'HWPX');
   const pdf = l.planPages?.length ? l.files.find(f => f.format === 'PDF') : null;
   const additionalFiles = l.files.filter(f => f !== plan && f !== pdf);
+  const materials = l.materials || [];
+  const groups = l.linkGroups || [];
+  const materialAction = material => resourceAction(material.label, href(materialRoute(l, material)), {
+    kind: material.format, subject: material.subject, detail: '미리보기',
+  });
+  const groupAction = group => resourceAction(group.title, href(linkGroupRoute(l, group)), {
+    subject: group.subject, fileFormats: [...new Set((group.files || []).map(file => file.format))],
+  });
   const planAction = pdf
     ? resourceAction('지도안', href(`lessons/${l.id}/plan/`), { kind: (plan ?? pdf).format, detail: '미리보기' })
     : plan ? resourceAction('지도안', href(plan.path), { kind: plan.format, detail: '다운로드', downloadName: `수업공방_${l.title}.hwpx` }) : '';
   return `<ul class="resource-actions">
+${materials.filter(material => material.position === 'first').map(materialAction).join('')}
 ${planAction}
-${(l.linkGroups || []).map(group => resourceAction(group.title, href(linkGroupRoute(l, group)), {
-    subject: group.subject, fileFormats: [...new Set((group.files || []).map(file => file.format))],
-  })).join('')}
-${(l.materials || []).map(material => resourceAction(material.label, href(materialRoute(l, material)), {
-    kind: material.format, subject: material.subject, detail: '미리보기',
-  })).join('')}
+${groups.filter(group => group.position !== 'last').map(groupAction).join('')}
+${materials.filter(material => material.position !== 'first').map(materialAction).join('')}
 ${embeddedApps(l).map(app => resourceAction(app.title, href(appRoute(l, app)), {
     kind: 'HTML', subject: app.subject, detail: '웹앱 실행',
   })).join('')}
@@ -187,6 +192,7 @@ ${additionalFiles.map(f => {
   }).join('')}
 ${(l.links || []).filter(link => link.position !== 'before-artifacts').map(externalAction).join('')}
 ${linkedApps(l).length ? resourceAction(webAppsTitle, href(`lessons/${l.id}/apps/`)) : ''}
+${groups.filter(group => group.position === 'last').map(groupAction).join('')}
 </ul>`;
 }
 
@@ -228,20 +234,41 @@ function previewSlides(pages, title) {
 </div>`;
 }
 
+function activityFiles(group) {
+  const actions = group.links.map(externalAction);
+  const previews = [];
+  for (const file of group.files || []) {
+    const downloadName = `${group.title} - ${file.label}.${file.format.toLowerCase()}`;
+    if (!file.previewPages?.length) {
+      actions.push(resourceAction(file.label, href(file.path), { kind: file.format, detail: '다운로드', downloadName }));
+      continue;
+    }
+    const label = esc(file.label);
+    const pages = file.previewPages.map((page, index) => {
+      const caption = `${index + 1}쪽 크게 보기`;
+      const url = href(page.path);
+      return `<a href="${url}" target="_blank" rel="noopener" aria-label="${label} ${caption} (새 탭)">
+<img src="${url}" width="${page.width}" height="${page.height}" alt="${label} ${index + 1}쪽" decoding="async">
+<span>${caption}</span></a>`;
+    }).join('');
+    previews.push(`<section class="worksheet-preview"><h2>${label}</h2>
+<div class="worksheet-pages">${pages}</div>
+<a class="button" href="${href(file.path)}" download="${esc(downloadName)}" aria-label="${label} ${esc(file.format)} 다운로드">${download} ${esc(file.format)} 다운로드</a></section>`);
+  }
+  return `<ul class="resource-actions">${actions.join('')}</ul>${previews.length ? `<div class="worksheet-previews">${previews.join('')}</div>` : ''}`;
+}
+
 for (const l of lessons) {
   const p = data.parts.find(p => p.id === l.part);
   for (const group of l.status === 'published' ? (l.linkGroups || []) : []) {
     const route = linkGroupRoute(l, group);
     const files = group.files || [];
-    const downloads = files.map(file => resourceAction(file.label, href(file.path), {
-      kind: file.format, detail: '다운로드', downloadName: `${group.title} - ${file.label}.${file.format.toLowerCase()}`,
-    }));
     await write(`${route}index.html`, page({
       title: group.title, description: [...group.links, ...files].map(item => item.label).join(' · '),
       route, current: 'library', backHref: `lessons/${l.id}/`,
       body: `<div class="shell viewer-shell">
 <div class="viewer-heading"><p>${esc(l.title)}</p><h1>${esc(group.title)}</h1></div>
-<ul class="resource-actions">${group.links.map(externalAction).join('')}${downloads.join('')}</ul></div>`
+${activityFiles(group)}</div>`
     }));
   }
   const externalApps = linkedApps(l);
