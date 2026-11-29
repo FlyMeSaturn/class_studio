@@ -1349,6 +1349,7 @@
         {
           "id": "stellarium",
           "title": "스텔라리움으로 밤하늘 관측하기",
+          "layout": "link-pair",
           "subject": "과학",
           "links": [
             {

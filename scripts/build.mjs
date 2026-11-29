@@ -251,11 +251,12 @@ function activityFiles(group) {
 <img src="${url}" width="${page.width}" height="${page.height}" alt="${label} ${index + 1}쪽" decoding="async">
 <span>${caption}</span></a>`;
     }).join('');
-    previews.push(`<section class="worksheet-preview"><h2>${label}</h2>
-<a class="button" href="${href(file.path)}" download="${esc(downloadName)}" aria-label="${label} ${esc(file.format)} 다운로드">${download} ${esc(file.format)} 다운로드</a>
+    previews.push(`<section class="worksheet-preview"><header class="worksheet-heading"><h2>${label}</h2>
+<a class="button" href="${href(file.path)}" download="${esc(downloadName)}" aria-label="${label} ${esc(file.format)} 다운로드">${download} ${esc(file.format)} 다운로드</a></header>
 <div class="worksheet-pages">${pages}</div></section>`);
   }
-  const listClass = group.layout === 'class-grid' ? 'resource-actions class-board-grid' : 'resource-actions';
+  const layouts = { 'class-grid': 'class-board-grid', 'link-pair': 'resource-link-pair' };
+  const listClass = ['resource-actions', layouts[group.layout]].filter(Boolean).join(' ');
   return `<ul class="${listClass}">${actions.join('')}</ul>${previews.length ? `<div class="worksheet-previews">${previews.join('')}</div>` : ''}`;
 }
 
