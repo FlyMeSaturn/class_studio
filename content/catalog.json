@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-24",
+  "updated": "2026-11-30",
   "parts": [
     {
       "id": "inquiry",
@@ -1312,7 +1312,7 @@
       "author": "수업공방",
       "source": "「전북교육」 제71호 수업공방 소개 원고 · 교과융합 프로젝트",
       "status": "published",
-      "updated": "2026-11-24",
+      "updated": "2026-11-30",
       "tags": [
         "별자리",
         "신화",
@@ -1329,6 +1329,23 @@
       ],
       "files": [],
       "photoSubject": "미술",
+      "linkGroups": [
+        {
+          "id": "stellarium",
+          "title": "스텔라리움으로 밤하늘 관측하기",
+          "subject": "과학",
+          "links": [
+            {
+              "label": "모둠별 슬라이드",
+              "url": "https://docs.google.com/presentation/d/1my_TwjsUYILkTvjx6njDnDMbK3IkcetTpJNduGOOtec/edit?slide=id.p#slide=id.p"
+            },
+            {
+              "label": "학생 산출물 예시",
+              "url": "https://docs.google.com/presentation/d/1iqMIzDklkPu7n_vFjPN9BLTVtTFYzrwxtEoFuaty64k/edit?slide=id.p#slide=id.p"
+            }
+          ]
+        }
+      ],
       "photos": [
         {
           "label": "애민정신과 유교윤리의 수호자 - 세종대왕",

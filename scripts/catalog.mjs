@@ -31,7 +31,7 @@ export async function validateCatalog(data, assetRoot = publicRoot) {
   async function files(item, label) {
     if (!allowedStates.includes(item.status)) errors.push(`${label}: 잘못된 공개 상태`);
     if (!Array.isArray(item.files)) { errors.push(`${label}.files: 배열이 필요합니다.`); return; }
-    if (item.status === 'published' && !item.files.length && !item.links?.length && !item.photos?.length && !item.artifacts?.length && !item.videos?.length && !item.materials?.length && !item.webApps?.length) errors.push(`${label}: 공개 상태에는 실제 파일 또는 자료 링크가 필요합니다.`);
+    if (item.status === 'published' && !item.files.length && !item.links?.length && !item.linkGroups?.length && !item.photos?.length && !item.artifacts?.length && !item.videos?.length && !item.materials?.length && !item.webApps?.length) errors.push(`${label}: 공개 상태에는 실제 파일 또는 자료 링크가 필요합니다.`);
     if (item.status !== 'published' && item.files.length) errors.push(`${label}: 파일은 공개 상태에서만 등록할 수 있습니다.`);
     for (const file of item.files) {
       for (const key of ['label','format','path']) requireText(file[key], `${label}.files.${key}`);
@@ -70,12 +70,32 @@ export async function validateCatalog(data, assetRoot = publicRoot) {
       }
     }
     if (item.planPages?.length && !item.files.some(f => f.format === 'PDF')) errors.push(`${label}: 지도안 보기에는 PDF 원본이 필요합니다.`);
-    if (item.links !== undefined && !Array.isArray(item.links)) errors.push(`${label}.links: 배열이 필요합니다.`);
-    for (const link of Array.isArray(item.links) ? item.links : []) {
-      requireText(link.label, `${label}.links.label`);
-      try { const url = new URL(link.url); if (url.protocol !== 'https:' || url.username || url.password) throw new Error(); }
+  }
+  function validateLinks(links, status, label) {
+    if (links === undefined) return;
+    if (!Array.isArray(links)) { errors.push(`${label}: 배열이 필요합니다.`); return; }
+    if (links.length && status !== 'published') errors.push(`${label}: 링크는 공개 상태에서만 등록할 수 있습니다.`);
+    for (const link of links) {
+      requireText(link?.label, `${label}.label`);
+      try { const url = new URL(link?.url); if (url.protocol !== 'https:' || url.username || url.password) throw new Error(); }
       catch { errors.push(`${label}: 올바른 HTTPS 자료 링크가 필요합니다.`); }
-      if (item.status !== 'published') errors.push(`${label}: 링크는 공개 상태에서만 등록할 수 있습니다.`);
+    }
+  }
+  function validateLinkGroups(lesson) {
+    if (lesson.linkGroups === undefined) return;
+    const label = `${lesson.id}.linkGroups`;
+    if (!Array.isArray(lesson.linkGroups)) { errors.push(`${label}: 배열이 필요합니다.`); return; }
+    const groupIds = new Set();
+    for (const group of lesson.linkGroups) {
+      const id = group?.id;
+      if (typeof id !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id) || groupIds.has(id)) errors.push(`${label}: 영문 소문자·숫자·하이픈을 사용한 고유한 활동 ID가 필요합니다.`);
+      groupIds.add(id);
+      requireText(group?.title, `${label}.title`);
+      if (group?.subject !== undefined && (!Array.isArray(lesson.subjects) || !lesson.subjects.includes(group.subject))) {
+        errors.push(`${label}.subject: 수업에 포함된 교과가 필요합니다.`);
+      }
+      if (!group?.links?.length) errors.push(`${label}: 활동에 자료 링크가 하나 이상 필요합니다.`);
+      validateLinks(group?.links, lesson.status, `${label}.links`);
     }
   }
   async function videos(lesson) {
@@ -170,6 +190,8 @@ export async function validateCatalog(data, assetRoot = publicRoot) {
     if (!isDate(lesson.updated)) errors.push(`${lesson.id}: 올바른 updated 날짜가 필요합니다.`);
     await files(lesson, lesson.id);
     await media(lesson, lesson.id);
+    validateLinks(lesson.links, lesson.status, `${lesson.id}.links`);
+    validateLinkGroups(lesson);
     await videos(lesson);
     await webApps(lesson);
     await materials(lesson);

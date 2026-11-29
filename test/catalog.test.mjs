@@ -19,7 +19,7 @@ test('file metadata uses actual bytes and prevents absent files, traversal and f
     const d=structuredClone(source);
     for(const l of d.lessons){
       delete l.photoSubject;
-      Object.assign(l,{status:'preparing',files:[],photos:[],planPages:[],artifacts:[],links:[],videos:[],webApps:[],materials:[]});
+      Object.assign(l,{status:'preparing',files:[],photos:[],planPages:[],artifacts:[],links:[],linkGroups:[],videos:[],webApps:[],materials:[]});
     }
     Object.assign(d.lessons[0],{status:'published',files:[{label:'검증용',format:'PDF',path:'files/fixture.pdf',bytes:999}]});
     await validateCatalog(d,temp);assert.equal(d.lessons[0].files[0].bytes,27);
@@ -35,4 +35,33 @@ test('artifact-only lessons support viewers while rejecting route collisions and
   lesson.artifacts[1].id=lesson.artifacts[0].id;await assert.rejects(validateCatalog(d),/중복 산출물/);
   lesson.artifacts[1].id='../escape';await assert.rejects(validateCatalog(d),/산출물 ID/);
   lesson.artifacts[1].id='second';lesson.artifacts[1].path='files/force-and-change/missing.webp';await assert.rejects(validateCatalog(d),/파일이 없습니다/);
+});
+
+test('a link group can be the only resource and requires valid links and a unique route', async () => {
+  const catalog = structuredClone(source);
+  const lesson = catalog.lessons[0];
+  catalog.lessons = [lesson];
+  const group = {
+    id: 'night-sky', title: '밤하늘 관측', subject: lesson.subjects[0],
+    links: [{ label: '모둠별 슬라이드', url: 'https://example.com/slides?slide=1#slide=1' }],
+  };
+  Object.assign(lesson, { files: [], photos: [], planPages: [], artifacts: [], links: [], materials: [], videos: [], webApps: [], linkGroups: [group] });
+  await validateCatalog(catalog);
+
+  lesson.status = 'preparing';
+  await assert.rejects(validateCatalog(catalog), /공개 상태/);
+  lesson.status = 'published';
+  lesson.linkGroups.push({ ...group });
+  await assert.rejects(validateCatalog(catalog), /고유한 활동 ID/);
+  lesson.linkGroups.pop();
+
+  for (const [overrides, error] of [
+    [{ id: '../night-sky' }, /활동 ID/],
+    [{ subject: '없는 교과' }, /교과/],
+    [{ links: [] }, /하나 이상/],
+    [{ links: [{ label: '슬라이드', url: 'http://example.com/slides' }] }, /HTTPS/],
+  ]) {
+    lesson.linkGroups = [{ ...group, ...overrides }];
+    await assert.rejects(validateCatalog(catalog), error);
+  }
 });

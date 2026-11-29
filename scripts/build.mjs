@@ -130,6 +130,7 @@ function resources(item) {
 }
 
 const materialRoute = (lesson, material) => `lessons/${lesson.id}/materials/${material.id}/`;
+const linkGroupRoute = (lesson, group) => `lessons/${lesson.id}/activities/${group.id}/`;
 const appRoute = (lesson, app) => `lessons/${lesson.id}/apps/${app.id}/`;
 const embeddedApps = lesson => (lesson.webApps || []).filter(app => app.id);
 const linkedApps = lesson => (lesson.webApps || []).filter(app => !app.id);
@@ -145,17 +146,19 @@ function resourceAction(title, url, { kind = 'link', subject, detail, external, 
 ${external ? '<span class="sr-only"> (새 탭)</span>' : ''}</a></li>`;
 }
 
+const externalAction = link => resourceAction(link.label, esc(link.url), { external: true });
+
 function lessonResources(l) {
   if (l.status !== 'published') return resources(l);
   const plan = l.files.find(f => f.format === 'HWPX');
   const pdf = l.planPages?.length ? l.files.find(f => f.format === 'PDF') : null;
   const additionalFiles = l.files.filter(f => f !== plan && f !== pdf);
-  const externalAction = link => resourceAction(link.label, esc(link.url), { external: true });
   const planAction = pdf
     ? resourceAction('지도안', href(`lessons/${l.id}/plan/`), { kind: (plan ?? pdf).format, detail: '미리보기' })
     : plan ? resourceAction('지도안', href(plan.path), { kind: plan.format, detail: '다운로드', downloadName: `수업공방_${l.title}.hwpx` }) : '';
   return `<ul class="resource-actions">
 ${planAction}
+${(l.linkGroups || []).map(group => resourceAction(group.title, href(linkGroupRoute(l, group)), { subject: group.subject })).join('')}
 ${(l.materials || []).map(material => resourceAction(material.label, href(materialRoute(l, material)), {
     kind: material.format, subject: material.subject, detail: '미리보기',
   })).join('')}
@@ -217,6 +220,16 @@ function previewSlides(pages, title) {
 
 for (const l of lessons) {
   const p = data.parts.find(p => p.id === l.part);
+  for (const group of l.status === 'published' ? (l.linkGroups || []) : []) {
+    const route = linkGroupRoute(l, group);
+    await write(`${route}index.html`, page({
+      title: group.title, description: group.links.map(link => link.label).join(' · '),
+      route, current: 'library', backHref: `lessons/${l.id}/`,
+      body: `<div class="shell viewer-shell">
+<div class="viewer-heading"><p>${esc(l.title)}</p><h1>${esc(group.title)}</h1></div>
+<ul class="resource-actions">${group.links.map(externalAction).join('')}</ul></div>`
+    }));
+  }
   const externalApps = linkedApps(l);
   if (l.status === 'published' && externalApps.length) {
     const route = `lessons/${l.id}/apps/`;
