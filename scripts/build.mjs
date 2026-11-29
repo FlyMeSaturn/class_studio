@@ -252,10 +252,11 @@ function activityFiles(group) {
 <span>${caption}</span></a>`;
     }).join('');
     previews.push(`<section class="worksheet-preview"><h2>${label}</h2>
-<div class="worksheet-pages">${pages}</div>
-<a class="button" href="${href(file.path)}" download="${esc(downloadName)}" aria-label="${label} ${esc(file.format)} 다운로드">${download} ${esc(file.format)} 다운로드</a></section>`);
+<a class="button" href="${href(file.path)}" download="${esc(downloadName)}" aria-label="${label} ${esc(file.format)} 다운로드">${download} ${esc(file.format)} 다운로드</a>
+<div class="worksheet-pages">${pages}</div></section>`);
   }
-  return `<ul class="resource-actions">${actions.join('')}</ul>${previews.length ? `<div class="worksheet-previews">${previews.join('')}</div>` : ''}`;
+  const listClass = group.layout === 'class-grid' ? 'resource-actions class-board-grid' : 'resource-actions';
+  return `<ul class="${listClass}">${actions.join('')}</ul>${previews.length ? `<div class="worksheet-previews">${previews.join('')}</div>` : ''}`;
 }
 
 for (const l of lessons) {

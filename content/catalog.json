@@ -1384,6 +1384,7 @@
         {
           "id": "student-work",
           "title": "학생 산출물 보기",
+          "layout": "class-grid",
           "position": "last",
           "links": [
             {
