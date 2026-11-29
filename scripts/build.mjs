@@ -135,14 +135,22 @@ const appRoute = (lesson, app) => `lessons/${lesson.id}/apps/${app.id}/`;
 const embeddedApps = lesson => (lesson.webApps || []).filter(app => app.id);
 const linkedApps = lesson => (lesson.webApps || []).filter(app => !app.id);
 
-function resourceAction(title, url, { kind = 'link', subject, detail, external, downloadName } = {}) {
+function resourceBadge(kind) {
   const icon = resourceIcons[kind] ?? documentIcon;
   const fileFormat = /^[A-Z0-9]+$/.test(kind) ? kind : '';
+  return `<span class="resource-icon"${fileFormat ? ` data-format="${fileFormat}"` : ''}>${icon}${fileFormat ? `<span class="resource-format">${fileFormat}</span>` : ''}</span>`;
+}
+
+function resourceAction(title, url, { kind = 'link', fileFormats = [], subject, detail, external, downloadName } = {}) {
+  const badge = resourceBadge(kind);
+  const badges = fileFormats.length
+    ? `<span class="resource-badges">${badge}<span class="sr-only">외부 링크 및 </span>${fileFormats.map(resourceBadge).join('')}</span>`
+    : badge;
   const downloadAttr = downloadName === true ? ' download' : downloadName ? ` download="${esc(downloadName)}"` : '';
   const externalAttr = external ? ' target="_blank" rel="noopener noreferrer"' : '';
   return `<li><a class="resource-action" href="${url}"${downloadAttr}${externalAttr}>
 <span class="resource-copy"><span class="resource-title">${subject ? subjectTag(subject) : ''}<strong>${esc(title)}</strong></span>${detail ? `<small>${esc(detail)}</small>` : ''}</span>
-<span class="resource-icon"${fileFormat ? ` data-format="${fileFormat}"` : ''}>${icon}${fileFormat ? `<span class="resource-format">${fileFormat}</span>` : ''}</span>
+${badges}
 ${external ? '<span class="sr-only"> (새 탭)</span>' : ''}</a></li>`;
 }
 
@@ -158,7 +166,9 @@ function lessonResources(l) {
     : plan ? resourceAction('지도안', href(plan.path), { kind: plan.format, detail: '다운로드', downloadName: `수업공방_${l.title}.hwpx` }) : '';
   return `<ul class="resource-actions">
 ${planAction}
-${(l.linkGroups || []).map(group => resourceAction(group.title, href(linkGroupRoute(l, group)), { subject: group.subject })).join('')}
+${(l.linkGroups || []).map(group => resourceAction(group.title, href(linkGroupRoute(l, group)), {
+    subject: group.subject, fileFormats: [...new Set((group.files || []).map(file => file.format))],
+  })).join('')}
 ${(l.materials || []).map(material => resourceAction(material.label, href(materialRoute(l, material)), {
     kind: material.format, subject: material.subject, detail: '미리보기',
   })).join('')}

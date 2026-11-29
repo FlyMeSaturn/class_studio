@@ -235,6 +235,7 @@ html.library-page { scroll-padding-top: 92px; }
 .resource-title strong { min-width: 0; word-break: keep-all; overflow-wrap: anywhere; font-weight: 650; }
 .resource-title .subject-tag { flex: none; padding: 2px 8px; font-size: .77rem; }
 .resource-copy small { display: block; margin-top: 2px; color: var(--muted); font-size: .8rem; }
+.resource-badges { display: inline-flex; align-items: center; gap: 6px; }
 .resource-icon {
   display: grid;
   align-content: center;
