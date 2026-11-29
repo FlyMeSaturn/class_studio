@@ -222,12 +222,16 @@ for (const l of lessons) {
   const p = data.parts.find(p => p.id === l.part);
   for (const group of l.status === 'published' ? (l.linkGroups || []) : []) {
     const route = linkGroupRoute(l, group);
+    const files = group.files || [];
+    const downloads = files.map(file => resourceAction(file.label, href(file.path), {
+      kind: file.format, detail: '다운로드', downloadName: `${group.title} - ${file.label}.${file.format.toLowerCase()}`,
+    }));
     await write(`${route}index.html`, page({
-      title: group.title, description: group.links.map(link => link.label).join(' · '),
+      title: group.title, description: [...group.links, ...files].map(item => item.label).join(' · '),
       route, current: 'library', backHref: `lessons/${l.id}/`,
       body: `<div class="shell viewer-shell">
 <div class="viewer-heading"><p>${esc(l.title)}</p><h1>${esc(group.title)}</h1></div>
-<ul class="resource-actions">${group.links.map(externalAction).join('')}</ul></div>`
+<ul class="resource-actions">${group.links.map(externalAction).join('')}${downloads.join('')}</ul></div>`
     }));
   }
   const externalApps = linkedApps(l);

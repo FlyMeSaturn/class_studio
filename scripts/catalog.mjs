@@ -11,6 +11,7 @@ export const sizeLabel = bytes => bytes < 1024 * 1024 ? `${(bytes / 1024).toFixe
 
 export const resourcePaths = item => [
   ...item.files.map(file => file.path),
+  ...(item.linkGroups || []).flatMap(group => (group.files || []).map(file => file.path)),
   ...['photos', 'planPages', 'artifacts'].flatMap(key => (item[key] || []).map(media => media.path)),
   ...(item.videos || []).flatMap(video => [video.path, video.poster]),
   ...(item.webApps || []).flatMap(app => app.manual ? [app.path, app.manual, ...app.manualPages.map(page => page.path)] : [app.path]),
@@ -81,7 +82,7 @@ export async function validateCatalog(data, assetRoot = publicRoot) {
       catch { errors.push(`${label}: 올바른 HTTPS 자료 링크가 필요합니다.`); }
     }
   }
-  function validateLinkGroups(lesson) {
+  async function validateLinkGroups(lesson) {
     if (lesson.linkGroups === undefined) return;
     const label = `${lesson.id}.linkGroups`;
     if (!Array.isArray(lesson.linkGroups)) { errors.push(`${label}: 배열이 필요합니다.`); return; }
@@ -96,6 +97,9 @@ export async function validateCatalog(data, assetRoot = publicRoot) {
       }
       if (!group?.links?.length) errors.push(`${label}: 활동에 자료 링크가 하나 이상 필요합니다.`);
       validateLinks(group?.links, lesson.status, `${label}.links`);
+      if (group?.files !== undefined) {
+        await files({status: lesson.status, files: group.files, links: group.links}, `${label}.${id}`);
+      }
     }
   }
   async function videos(lesson) {
@@ -191,7 +195,7 @@ export async function validateCatalog(data, assetRoot = publicRoot) {
     await files(lesson, lesson.id);
     await media(lesson, lesson.id);
     validateLinks(lesson.links, lesson.status, `${lesson.id}.links`);
-    validateLinkGroups(lesson);
+    await validateLinkGroups(lesson);
     await videos(lesson);
     await webApps(lesson);
     await materials(lesson);

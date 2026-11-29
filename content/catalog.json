@@ -1343,6 +1343,18 @@
               "label": "학생 산출물 예시",
               "url": "https://docs.google.com/presentation/d/1iqMIzDklkPu7n_vFjPN9BLTVtTFYzrwxtEoFuaty64k/edit?slide=id.p#slide=id.p"
             }
+          ],
+          "files": [
+            {
+              "label": "학생용 활동지",
+              "format": "HWPX",
+              "path": "files/constellation-myth/stellarium/student.hwpx"
+            },
+            {
+              "label": "교사용 활동지",
+              "format": "HWPX",
+              "path": "files/constellation-myth/stellarium/teacher.hwpx"
+            }
           ]
         }
       ],
