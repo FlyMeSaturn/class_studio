@@ -306,6 +306,7 @@ ${previewPages(app.manualPages, '사용 설명서')}
       }));
     }
   }
+  const overview = l.overview.split(/\r?\n\s*\r?\n/).map(paragraph => `<p>${esc(paragraph)}</p>`).join('');
   const activities = l.activities.map(activity => typeof activity === 'string'
     ? `<li>${esc(activity)}</li>`
     : `<li><span class="tagged-activity">${subjectTag(activity.subject)}<span>${esc(activity.label)}</span></span></li>`).join('');
@@ -314,7 +315,7 @@ ${previewPages(app.manualPages, '사용 설명서')}
     body: `<div class="shell detail-shell">
 <nav class="breadcrumb" aria-label="현재 위치"><a href="${href('library/')}">수업 자료</a><span aria-hidden="true">/</span><a href="${href('library/')}#${p.id}">${p.number} ${esc(p.title)}</a></nav>
 <header class="lesson-heading"><p class="detail-meta">${subjectTags(l.subjects)}<span>${esc(l.grades.join(' · '))}</span></p><h1>${esc(l.title)}</h1></header>
-<div class="lesson-layout"><article class="lesson-overview"><h2>수업 개요</h2><p>${esc(l.overview)}</p><h2>수업 활동</h2><ol class="activity-list">${activities}</ol><p class="lesson-author"><span>작성자</span> ${esc(l.author)}</p></article>
+<div class="lesson-layout"><article class="lesson-overview"><h2>수업 개요</h2>${overview}<h2>수업 활동</h2><ol class="activity-list">${activities}</ol><p class="lesson-author"><span>작성자</span> ${esc(l.author)}</p></article>
 <aside class="lesson-resources" aria-label="수업 자료 바로가기">${lessonResources(l)}</aside></div>
 </div>`
   }));
