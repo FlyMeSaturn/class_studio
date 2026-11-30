@@ -164,7 +164,7 @@ function lessonResources(l) {
   const materials = l.materials || [];
   const groups = l.linkGroups || [];
   const materialAction = material => resourceAction(material.label, href(materialRoute(l, material)), {
-    kind: material.format, subject: material.subject, detail: '미리보기',
+    kind: material.format, subject: material.subject,
   }) + (material.downloadLabel ? resourceAction(material.downloadLabel, href(material.path), {
     kind: material.format, downloadName: material.downloadName,
   }) : '');
@@ -174,7 +174,7 @@ function lessonResources(l) {
     return resourceAction(group.title, href(linkGroupRoute(l, group)), { subject: group.subject, kind, fileFormats });
   };
   const planAction = pdf
-    ? resourceAction('지도안', href(`lessons/${l.id}/plan/`), { kind: (plan ?? pdf).format, detail: '미리보기' })
+    ? resourceAction('지도안', href(`lessons/${l.id}/plan/`), { kind: (plan ?? pdf).format })
     : plan ? resourceAction('지도안', href(plan.path), { kind: plan.format, detail: '다운로드', downloadName: `수업공방_${l.title}.hwpx` }) : '';
   return `<ul class="resource-actions">
 ${materials.filter(material => material.position === 'first').map(materialAction).join('')}

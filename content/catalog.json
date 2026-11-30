@@ -254,104 +254,6 @@
           "height": 1430
         }
       ],
-      "photos": [
-        {
-          "path": "files/linear-functions/photo-01-private.webp",
-          "alt": "일차방정식의 해를 좌표평면에 표시한 활동지 1",
-          "width": 787,
-          "height": 630
-        },
-        {
-          "path": "files/linear-functions/photo-02-private.webp",
-          "alt": "일차방정식의 해를 좌표평면에 표시한 활동지 2",
-          "width": 787,
-          "height": 630
-        },
-        {
-          "path": "files/linear-functions/photo-03.webp",
-          "alt": "좌표축과 평행한 직선 그리기 1",
-          "width": 787,
-          "height": 630
-        },
-        {
-          "path": "files/linear-functions/photo-04.webp",
-          "alt": "좌표축과 평행한 직선 그리기 2",
-          "width": 787,
-          "height": 630
-        },
-        {
-          "path": "files/linear-functions/photo-05-private.webp",
-          "alt": "공통점을 찾는 See Think Wonder 활동 1",
-          "width": 630,
-          "height": 472
-        },
-        {
-          "path": "files/linear-functions/photo-06-private.webp",
-          "alt": "공통점을 찾는 See Think Wonder 활동 2",
-          "width": 630,
-          "height": 472
-        },
-        {
-          "path": "files/linear-functions/photo-07-private.webp",
-          "alt": "공통점을 찾는 See Think Wonder 활동 3",
-          "width": 630,
-          "height": 472
-        },
-        {
-          "path": "files/linear-functions/photo-08-private.webp",
-          "alt": "학급에서 공유한 공통점 탐구 활동지",
-          "width": 472,
-          "height": 630
-        },
-        {
-          "path": "files/linear-functions/photo-09-mosaic.webp",
-          "alt": "두 직선의 관계를 탐구하는 모습",
-          "width": 630,
-          "height": 630
-        },
-        {
-          "path": "files/linear-functions/photo-10.webp",
-          "alt": "알지오매스로 두 직선의 교점을 살펴보는 화면",
-          "width": 630,
-          "height": 630
-        },
-        {
-          "path": "files/linear-functions/photo-11-private.webp",
-          "alt": "두 직선의 교점과 연립방정식의 해 탐구 1",
-          "width": 866,
-          "height": 630
-        },
-        {
-          "path": "files/linear-functions/photo-12.webp",
-          "alt": "두 직선의 교점과 연립방정식의 해 탐구 2",
-          "width": 866,
-          "height": 630
-        },
-        {
-          "path": "files/linear-functions/photo-13-private.webp",
-          "alt": "그래프의 모양과 해의 관계 탐구 1",
-          "width": 866,
-          "height": 630
-        },
-        {
-          "path": "files/linear-functions/photo-14.webp",
-          "alt": "그래프의 모양과 해의 관계 탐구 2",
-          "width": 866,
-          "height": 630
-        },
-        {
-          "path": "files/linear-functions/photo-15-private.webp",
-          "alt": "그래프의 모양과 해의 관계 탐구 3",
-          "width": 866,
-          "height": 630
-        },
-        {
-          "path": "files/linear-functions/photo-16.webp",
-          "alt": "그래프의 모양과 해의 관계 탐구 4",
-          "width": 866,
-          "height": 630
-        }
-      ],
       "links": [],
       "linkGroups": [
         {
@@ -372,8 +274,8 @@
             },
             {
               "label": "좌표축에 평행한 직선 그리기",
-              "format": "HWP",
-              "path": "files/linear-functions/worksheets/axis-parallel-lines.hwp",
+              "format": "HWPX",
+              "path": "files/linear-functions/worksheets/axis-parallel-lines.hwpx",
               "previewPages": [
                 {
                   "path": "files/linear-functions/worksheets/axis-parallel-lines-01.webp",
@@ -396,8 +298,8 @@
             },
             {
               "label": "OTT 요금제로 알아보는 일차함수와 연립방정식",
-              "format": "HWP",
-              "path": "files/linear-functions/worksheets/ott-plans.hwp",
+              "format": "HWPX",
+              "path": "files/linear-functions/worksheets/ott-plans.hwpx",
               "previewPages": [
                 {
                   "path": "files/linear-functions/worksheets/ott-plans-01.webp",
@@ -417,11 +319,10 @@
       "materials": [
         {
           "id": "common-features",
-          "label": "사진의 공통점 찾아 이름 붙이기",
-          "title": "사진의 공통점 찾아 이름 붙이기",
+          "label": "[PPT] 사진의 공통점 찾아 이름 붙이기",
+          "title": "[PPT] 사진의 공통점 찾아 이름 붙이기",
           "format": "PPTX",
           "downloadName": "사진의 공통점 찾아 이름 붙이기.pptx",
-          "downloadLabel": "PPT 다운받기",
           "path": "files/linear-functions/materials/common-features/common-features.pptx",
           "pdf": "files/linear-functions/materials/common-features/common-features.pdf",
           "pages": [
@@ -488,8 +389,16 @@
           ]
         }
       ],
-      "artifactGalleryTitle": "학생 산출물 미리보기",
+      "artifactGalleryTitle": "학생 산출물 및 수업 사진 보기",
       "artifacts": [
+        {
+          "id": "classroom-activity",
+          "label": "두 직선의 관계를 탐구하는 수업",
+          "alt": "학생들이 모둠 책상에서 수학 교과서와 활동지를 펼쳐 놓고 문제를 살펴보고 있다.",
+          "path": "files/linear-functions/student-work/classroom-activity.webp",
+          "width": 630,
+          "height": 630
+        },
         {
           "id": "work-01",
           "label": "칠판에 모은 직선 그래프 탐구",
