@@ -101,7 +101,7 @@ export async function validateCatalog(data, assetRoot = publicRoot) {
       if (group?.subject !== undefined && (!Array.isArray(lesson.subjects) || !lesson.subjects.includes(group.subject))) {
         errors.push(`${label}.subject: 수업에 포함된 교과가 필요합니다.`);
       }
-      if (!group?.links?.length) errors.push(`${label}: 활동에 자료 링크가 하나 이상 필요합니다.`);
+      if (!group?.links?.length && !group?.files?.length) errors.push(`${label}: 활동에 자료 링크 또는 파일이 하나 이상 필요합니다.`);
       validateLinks(group?.links, lesson.status, `${label}.links`);
       if (group?.files !== undefined) {
         await files({status: lesson.status, files: group.files, links: group.links}, `${label}.${id}`);

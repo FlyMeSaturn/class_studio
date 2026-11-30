@@ -475,6 +475,7 @@ html.library-page { scroll-padding-top: 92px; }
 .worksheet-heading .button { flex: none; gap: 6px; min-height: 44px; padding: 8px 12px; }
 .worksheet-pages { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
 .worksheet-pages a { color: var(--accent); text-align: center; font-size: .9rem; text-underline-offset: 3px; }
+.worksheet-pages a:only-child { grid-column: 1 / -1; }
 .worksheet-pages img { display: block; width: 100%; height: auto; margin-bottom: 6px; border: 1px solid var(--line); }
 .viewer-heading { margin-bottom: 28px; }
 .viewer-heading > p { color: var(--muted); font-size: .9rem; margin-bottom: 12px; }
@@ -627,6 +628,7 @@ body:has(.song-dialog[open]) { overflow: hidden; }
 .photo-link { display: block; text-decoration: none; }
 .photo-gallery img { display: block; width: 100%; height: 280px; object-fit: contain; background: #eeebe5; }
 .photo-gallery figcaption { padding-top: 12px; font-size: .85rem; color: var(--muted); }
+.artifact-caption strong { display: block; margin-bottom: .2rem; font-size: 1rem; color: var(--ink); }
 .photo-subject { margin-inline-end: .35em; }
 .photo-link:hover img { outline: 2px solid var(--accent); outline-offset: 3px; }
 .photo-dialog { width: min(1280px,96vw); max-width: 96vw; max-height: 94dvh; padding: 20px; border: 0; background: var(--paper); color: var(--ink); }

@@ -144,7 +144,7 @@ function resourceBadge(kind) {
 function resourceAction(title, url, { kind = 'link', fileFormats = [], subject, detail, external, downloadName } = {}) {
   const badge = resourceBadge(kind);
   const badges = fileFormats.length
-    ? `<span class="resource-badges">${badge}<span class="sr-only">외부 링크 및 </span>${fileFormats.map(resourceBadge).join('')}</span>`
+    ? `<span class="resource-badges">${badge}${kind === 'link' ? '<span class="sr-only">외부 링크 및 </span>' : ''}${fileFormats.map(resourceBadge).join('')}</span>`
     : badge;
   const downloadAttr = downloadName === true ? ' download' : downloadName ? ` download="${esc(downloadName)}"` : '';
   const externalAttr = external ? ' target="_blank" rel="noopener noreferrer"' : '';
@@ -165,10 +165,14 @@ function lessonResources(l) {
   const groups = l.linkGroups || [];
   const materialAction = material => resourceAction(material.label, href(materialRoute(l, material)), {
     kind: material.format, subject: material.subject, detail: '미리보기',
-  });
-  const groupAction = group => resourceAction(group.title, href(linkGroupRoute(l, group)), {
-    subject: group.subject, fileFormats: [...new Set((group.files || []).map(file => file.format))],
-  });
+  }) + (material.downloadLabel ? resourceAction(material.downloadLabel, href(material.path), {
+    kind: material.format, downloadName: material.downloadName,
+  }) : '');
+  const groupAction = group => {
+    const kinds = new Set((group.files || []).map(file => file.format));
+    const [kind, ...fileFormats] = [...(group.links?.length ? ['link'] : []), ...kinds];
+    return resourceAction(group.title, href(linkGroupRoute(l, group)), { subject: group.subject, kind, fileFormats });
+  };
   const planAction = pdf
     ? resourceAction('지도안', href(`lessons/${l.id}/plan/`), { kind: (plan ?? pdf).format, detail: '미리보기' })
     : plan ? resourceAction('지도안', href(plan.path), { kind: plan.format, detail: '다운로드', downloadName: `수업공방_${l.title}.hwpx` }) : '';
@@ -182,7 +186,7 @@ ${embeddedApps(l).map(app => resourceAction(app.title, href(appRoute(l, app)), {
   })).join('')}
 ${l.photos?.length ? resourceAction(l.photoSubject ? '활동 사진 보기' : '수업 사진 보기', href(`lessons/${l.id}/photos/`), { kind: 'photo' }) : ''}
 ${(l.links || []).filter(link => link.position === 'before-artifacts').map(externalAction).join('')}
-${l.artifacts?.length && l.showArtifactGalleryLink !== false ? resourceAction('학생 산출물 보기', href(`lessons/${l.id}/artifacts/`), { kind: 'photo' }) : ''}
+${l.artifacts?.length && l.showArtifactGalleryLink !== false ? resourceAction(l.artifactGalleryTitle ?? '학생 산출물 보기', href(`lessons/${l.id}/artifacts/`), { kind: 'photo' }) : ''}
 ${l.videos?.length ? resourceAction(songGalleryTitle, href(`lessons/${l.id}/songs/`), { kind: 'video' }) : ''}
 ${additionalFiles.map(f => {
     const url = href(f.path);
@@ -201,8 +205,7 @@ function pageSelector(pages, label) {
   return `<label>쪽 이동 <select data-page-select aria-label="${esc(label)} 쪽 이동">${options}</select></label>`;
 }
 
-function documentToolbar({ pages, title, path, pdf = path, format, downloadName }, zoom = false) {
-  const downloadLabel = format === 'PDF' ? 'PDF 다운받기' : `${format} 원본 다운받기`;
+function documentToolbar({ pages, title, path, pdf = path, format, downloadName, downloadLabel = format === 'PDF' ? 'PDF 다운받기' : `${format} 원본 다운받기` }, zoom = false) {
   return `<div class="viewer-tools material-toolbar">
 ${format === 'PPTX'
   ? `<span data-ppt-count aria-live="polite" aria-atomic="true">슬라이드 1 / ${pages.length}</span>`
@@ -235,10 +238,11 @@ function previewSlides(pages, title) {
 }
 
 function activityFiles(group) {
-  const actions = group.links.map(externalAction);
+  const actions = (group.links || []).map(externalAction);
   const previews = [];
   for (const file of group.files || []) {
-    const downloadName = `${group.title} - ${file.label}.${file.format.toLowerCase()}`;
+    const downloadTitle = group.links?.length ? `${group.title} - ${file.label}` : file.label;
+    const downloadName = `${downloadTitle}.${file.format.toLowerCase()}`;
     if (!file.previewPages?.length) {
       actions.push(resourceAction(file.label, href(file.path), { kind: file.format, detail: '다운로드', downloadName }));
       continue;
@@ -257,7 +261,8 @@ function activityFiles(group) {
   }
   const layouts = { 'class-grid': 'class-board-grid', 'link-pair': 'resource-link-pair' };
   const listClass = ['resource-actions', layouts[group.layout]].filter(Boolean).join(' ');
-  return `<ul class="${listClass}">${actions.join('')}</ul>${previews.length ? `<div class="worksheet-previews">${previews.join('')}</div>` : ''}`;
+  const actionList = actions.length ? `<ul class="${listClass}">${actions.join('')}</ul>` : '';
+  return actionList + (previews.length ? `<div class="worksheet-previews">${previews.join('')}</div>` : '');
 }
 
 for (const l of lessons) {
@@ -266,7 +271,7 @@ for (const l of lessons) {
     const route = linkGroupRoute(l, group);
     const files = group.files || [];
     await write(`${route}index.html`, page({
-      title: group.title, description: [...group.links, ...files].map(item => item.label).join(' · '),
+      title: group.title, description: [...(group.links || []), ...files].map(item => item.label).join(' · '),
       route, current: 'library', backHref: `lessons/${l.id}/`,
       body: `<div class="shell viewer-shell">
 <div class="viewer-heading"><p>${esc(l.title)}</p><h1>${esc(group.title)}</h1></div>
@@ -374,22 +379,25 @@ ${(isPresentation ? previewSlides : previewPages)(material.pages, material.title
     const pictures = l[gallery.key];
     if (l.status !== 'published' || !pictures?.length) continue;
     const defaultSubject = gallery.key === 'photos' ? l.photoSubject : undefined;
-    const galleryTitle = defaultSubject ? '활동 사진 보기' : gallery.label;
+    const artifactTitle = gallery.key === 'artifacts' ? l.artifactGalleryTitle : undefined;
+    const galleryTitle = artifactTitle ?? (defaultSubject ? '활동 사진 보기' : gallery.label);
     const cards = pictures.map((photo, index) => {
       const subject = gallery.key === 'photos' ? (photo.subject ?? defaultSubject) : undefined;
       const tag = subject ? `${esc(subject)} ` : '';
       const prefix = subject ? `${subjectTag(subject, true)} ` : '';
       const label = photo.label || photo.alt;
-      const caption = `<figcaption>${prefix}${esc(label)}</figcaption>`;
+      const caption = artifactTitle
+        ? `<figcaption class="artifact-caption"><strong>${esc(label)}</strong> ${esc(photo.alt)}</figcaption>`
+        : `<figcaption>${prefix}${esc(label)}</figcaption>`;
       const img = `<img src="${href(photo.path)}" width="${photo.width}" height="${photo.height}" alt="${esc(photo.alt)}" ${index > 2 ? 'loading="lazy"' : ''} decoding="async">`;
       return `<li><a class="photo-link" href="${href(photo.path)}" data-photo-index="${index}" aria-label="${tag}${esc(label)} 크게 보기"><figure>${img}${caption}</figure></a></li>`;
     }).join('');
     const route = `lessons/${l.id}/${gallery.key}/`;
     await write(`${route}index.html`, page({
       title: `${l.title} · ${galleryTitle}`, description: `${l.title} ${defaultSubject ? '활동 사진' : gallery.label} 갤러리`, route, current: 'library', backHref: `lessons/${l.id}/`,
-      body: `<div class="shell viewer-shell"><div class="viewer-heading"><p>${esc(defaultSubject ? l.title : `${l.subjects.join(' · ')} · ${l.grades.join(' · ')}`)}</p><h1>${defaultSubject ? galleryTitle : esc(l.title)}</h1><p class="gallery-intro">${defaultSubject ? '' : `${gallery.label} · `}${pictures.length}장<span>${gallery.noun}을 누르면 크게 볼 수 있습니다.</span></p></div>
+      body: `<div class="shell viewer-shell"><div class="viewer-heading"><p>${esc(defaultSubject || artifactTitle ? l.title : `${l.subjects.join(' · ')} · ${l.grades.join(' · ')}`)}</p><h1>${esc(defaultSubject || artifactTitle ? galleryTitle : l.title)}</h1><p class="gallery-intro">${defaultSubject || artifactTitle ? '' : `${gallery.label} · `}${pictures.length}장<span>${gallery.noun}을 누르면 크게 볼 수 있습니다.</span></p></div>
 <ul class="photo-gallery">${cards}</ul>
-<dialog class="photo-dialog" aria-label="${defaultSubject ? '활동 사진' : gallery.label} 확대 보기"><div class="photo-toolbar"><span data-photo-counter aria-live="polite"></span><button type="button" data-photo-close>닫기 ×</button></div><div class="photo-stage"><button type="button" data-photo-prev aria-label="이전 ${gallery.noun}">←</button><figure><img data-photo-full alt=""><figcaption data-photo-caption></figcaption></figure><button type="button" data-photo-next aria-label="다음 ${gallery.noun}">→</button></div></dialog>
+<dialog class="photo-dialog" aria-label="${defaultSubject ? '활동 사진' : gallery.label} 확대 보기"><div class="photo-toolbar"><span data-photo-counter aria-live="polite"></span>${artifactTitle ? '<a class="text-link" data-photo-open target="_blank" rel="noopener">큰 사진 열기<span class="sr-only"> (새 탭)</span></a>' : ''}<button type="button" data-photo-close>닫기 ×</button></div><div class="photo-stage"><button type="button" data-photo-prev aria-label="이전 ${gallery.noun}">←</button><figure><img data-photo-full alt=""><figcaption data-photo-caption></figcaption></figure><button type="button" data-photo-next aria-label="다음 ${gallery.noun}">→</button></div></dialog>
 </div>`
     }));
   }

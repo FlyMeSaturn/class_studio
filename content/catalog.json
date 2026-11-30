@@ -181,7 +181,7 @@
       "author": "홍유빈",
       "source": "수업공방 개념 기반 탐구학습 지도안 취합 원고",
       "status": "published",
-      "updated": "2026-11-16",
+      "updated": "2026-11-30",
       "tags": [
         "일차함수",
         "일차방정식",
@@ -352,7 +352,353 @@
           "height": 630
         }
       ],
-      "links": []
+      "links": [],
+      "linkGroups": [
+        {
+          "id": "worksheets",
+          "title": "활동지 내려받기",
+          "files": [
+            {
+              "label": "일차방정식의 해를 좌표평면에 나타내기",
+              "format": "HWPX",
+              "path": "files/linear-functions/worksheets/equation-solutions.hwpx",
+              "previewPages": [
+                {
+                  "path": "files/linear-functions/worksheets/equation-solutions-01.webp",
+                  "width": 1488,
+                  "height": 2103
+                }
+              ]
+            },
+            {
+              "label": "좌표축에 평행한 직선 그리기",
+              "format": "HWP",
+              "path": "files/linear-functions/worksheets/axis-parallel-lines.hwp",
+              "previewPages": [
+                {
+                  "path": "files/linear-functions/worksheets/axis-parallel-lines-01.webp",
+                  "width": 1488,
+                  "height": 2103
+                }
+              ]
+            },
+            {
+              "label": "직선 그래프 관찰하기 (See–Think–Wonder)",
+              "format": "HWPX",
+              "path": "files/linear-functions/worksheets/see-think-wonder.hwpx",
+              "previewPages": [
+                {
+                  "path": "files/linear-functions/worksheets/see-think-wonder-01.webp",
+                  "width": 1488,
+                  "height": 2103
+                }
+              ]
+            },
+            {
+              "label": "OTT 요금제로 알아보는 일차함수와 연립방정식",
+              "format": "HWP",
+              "path": "files/linear-functions/worksheets/ott-plans.hwp",
+              "previewPages": [
+                {
+                  "path": "files/linear-functions/worksheets/ott-plans-01.webp",
+                  "width": 1488,
+                  "height": 2103
+                },
+                {
+                  "path": "files/linear-functions/worksheets/ott-plans-02.webp",
+                  "width": 1488,
+                  "height": 2103
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "materials": [
+        {
+          "id": "common-features",
+          "label": "사진의 공통점 찾아 이름 붙이기",
+          "title": "사진의 공통점 찾아 이름 붙이기",
+          "format": "PPTX",
+          "downloadName": "사진의 공통점 찾아 이름 붙이기.pptx",
+          "downloadLabel": "PPT 다운받기",
+          "path": "files/linear-functions/materials/common-features/common-features.pptx",
+          "pdf": "files/linear-functions/materials/common-features/common-features.pdf",
+          "pages": [
+            {
+              "path": "files/linear-functions/materials/common-features/page-01.webp",
+              "width": 1500,
+              "height": 844
+            },
+            {
+              "path": "files/linear-functions/materials/common-features/page-02.webp",
+              "width": 1500,
+              "height": 844
+            },
+            {
+              "path": "files/linear-functions/materials/common-features/page-03.webp",
+              "width": 1500,
+              "height": 844
+            },
+            {
+              "path": "files/linear-functions/materials/common-features/page-04.webp",
+              "width": 1500,
+              "height": 844
+            },
+            {
+              "path": "files/linear-functions/materials/common-features/page-05.webp",
+              "width": 1500,
+              "height": 844
+            },
+            {
+              "path": "files/linear-functions/materials/common-features/page-06.webp",
+              "width": 1500,
+              "height": 844
+            },
+            {
+              "path": "files/linear-functions/materials/common-features/page-07.webp",
+              "width": 1500,
+              "height": 844
+            },
+            {
+              "path": "files/linear-functions/materials/common-features/page-08.webp",
+              "width": 1500,
+              "height": 844
+            },
+            {
+              "path": "files/linear-functions/materials/common-features/page-09.webp",
+              "width": 1500,
+              "height": 844
+            },
+            {
+              "path": "files/linear-functions/materials/common-features/page-10.webp",
+              "width": 1500,
+              "height": 844
+            },
+            {
+              "path": "files/linear-functions/materials/common-features/page-11.webp",
+              "width": 1500,
+              "height": 844
+            },
+            {
+              "path": "files/linear-functions/materials/common-features/page-12.webp",
+              "width": 1500,
+              "height": 844
+            }
+          ]
+        }
+      ],
+      "artifactGalleryTitle": "학생 산출물 미리보기",
+      "artifacts": [
+        {
+          "id": "work-01",
+          "label": "칠판에 모은 직선 그래프 탐구",
+          "alt": "직선 그래프에서 관찰한 점과 새로 생긴 질문을 적은 활동지를 칠판에 모았다.",
+          "path": "files/linear-functions/student-work/work-01.webp",
+          "width": 1950,
+          "height": 2600
+        },
+        {
+          "id": "work-02",
+          "label": "한 좌표가 같으면 어떤 직선이 될까?",
+          "alt": "x값이나 y값이 같은 점을 이었을 때 나타나는 가로선과 세로선을 비교했다.",
+          "path": "files/linear-functions/student-work/work-02.webp",
+          "width": 2600,
+          "height": 1950
+        },
+        {
+          "id": "work-03",
+          "label": "모든 직선의 방정식은 함수일까?",
+          "alt": "계수가 0인 경우를 살펴보고, 직선의 방정식과 함수의 관계를 질문으로 남겼다.",
+          "path": "files/linear-functions/student-work/work-03.webp",
+          "width": 2600,
+          "height": 1950
+        },
+        {
+          "id": "work-04",
+          "label": "x=a와 y=b가 지나는 점",
+          "alt": "각 직선 위에서 어느 좌표가 일정한지 살펴보고 좌표축과의 관계를 설명했다.",
+          "path": "files/linear-functions/student-work/work-04.webp",
+          "width": 2600,
+          "height": 1950
+        },
+        {
+          "id": "work-05",
+          "label": "끝없이 뻗는 직선과 일차함수",
+          "alt": "양쪽으로 계속 뻗는 직선을 보고 일차함수의 그래프와 연결해 생각했다.",
+          "path": "files/linear-functions/student-work/work-05.webp",
+          "width": 2600,
+          "height": 1950
+        },
+        {
+          "id": "work-06",
+          "label": "가로선과 세로선이 만나는 각",
+          "alt": "각각 좌표축에 평행한 두 직선이 서로 수직으로 만나는 모습을 관찰했다.",
+          "path": "files/linear-functions/student-work/work-06.webp",
+          "width": 2640,
+          "height": 1980
+        },
+        {
+          "id": "work-07",
+          "label": "직선의 교점에서 곡선으로",
+          "alt": "두 직선이 만나는 점을 찾은 뒤 곡선 그래프는 어디에 쓰이는지 질문했다.",
+          "path": "files/linear-functions/student-work/work-07.webp",
+          "width": 2640,
+          "height": 1980
+        },
+        {
+          "id": "work-08",
+          "label": "x좌표가 2인 점을 이으면",
+          "alt": "(2, 0), (2, 1), (2, 2)를 차례로 이으며 y좌표가 어디까지 커질 수 있는지 물었다.",
+          "path": "files/linear-functions/student-work/work-08.webp",
+          "width": 2640,
+          "height": 1980
+        },
+        {
+          "id": "work-09",
+          "label": "한 좌표가 일정한 직선",
+          "alt": "x값 또는 y값이 같은 점들이 좌표축에 평행한 직선 위에 놓이는 까닭을 적었다.",
+          "path": "files/linear-functions/student-work/work-09.webp",
+          "width": 2640,
+          "height": 1980
+        },
+        {
+          "id": "work-10",
+          "label": "가로선과 세로선의 위치 관계",
+          "alt": "두 직선이 수직으로 만나는 모습을 기록하고 다른 풀이 방법이 있는지 물었다.",
+          "path": "files/linear-functions/student-work/work-10.webp",
+          "width": 2640,
+          "height": 1980
+        },
+        {
+          "id": "work-11",
+          "label": "한 좌표만 알 때 그리는 직선",
+          "alt": "x값만 정했을 때와 y값만 정했을 때 그려지는 직선은 어떻게 다른지 질문했다.",
+          "path": "files/linear-functions/student-work/work-11.webp",
+          "width": 2640,
+          "height": 1980
+        },
+        {
+          "id": "work-12",
+          "label": "좌표축에 평행한 네 직선",
+          "alt": "좌표평면에 점을 찍고 색을 달리해 가로선과 세로선을 그렸다.",
+          "path": "files/linear-functions/student-work/work-12.webp",
+          "width": 1998,
+          "height": 2664
+        },
+        {
+          "id": "work-13",
+          "label": "색으로 구분한 가로선과 세로선",
+          "alt": "네 묶음의 점이 만드는 직선을 한 좌표평면에 그려 위치와 방향을 비교했다.",
+          "path": "files/linear-functions/student-work/work-13.webp",
+          "width": 1998,
+          "height": 2664
+        },
+        {
+          "id": "work-14",
+          "label": "활동지 양식 · OTT 요금제 비교",
+          "alt": "두 요금제 중 하나를 고른 뒤, 작품 수와 한 달 요금의 관계를 식과 그래프로 나타내는 첫 장이다.",
+          "path": "files/linear-functions/student-work/work-14.webp",
+          "width": 1998,
+          "height": 2664
+        },
+        {
+          "id": "work-15",
+          "label": "활동지 양식 · 교점과 연립방정식의 해",
+          "alt": "앞장에서 찾은 교점을 연립방정식의 해와 비교하고, 시청 습관에 맞는 요금제를 추천하는 둘째 장이다.",
+          "path": "files/linear-functions/student-work/work-15.webp",
+          "width": 1998,
+          "height": 2664
+        },
+        {
+          "id": "work-16",
+          "label": "두 요금이 같아지는 지점",
+          "alt": "두 요금이 같아지는 작품 수를 식으로 구하고 그래프에서 읽은 교점과 비교했다.",
+          "path": "files/linear-functions/student-work/work-16.webp",
+          "width": 1998,
+          "height": 2664
+        },
+        {
+          "id": "work-17",
+          "label": "두 가지 색으로 그린 요금 그래프",
+          "alt": "작품 수에 따른 두 요금제를 색이 다른 직선으로 그려 만나는 점을 표시했다.",
+          "path": "files/linear-functions/student-work/work-17.webp",
+          "width": 1998,
+          "height": 2664
+        },
+        {
+          "id": "work-18",
+          "label": "시청 작품 수에 따른 요금제 추천",
+          "alt": "연립방정식을 푼 뒤, 한 달에 보는 작품 수에 따라 어느 요금제가 유리한지 설명했다.",
+          "path": "files/linear-functions/student-work/work-18.webp",
+          "width": 1998,
+          "height": 2664
+        },
+        {
+          "id": "work-19",
+          "label": "작품 수와 요금을 순서쌍으로 나타내기",
+          "alt": "각 요금제에서 작품 수에 따라 달라지는 요금을 좌표평면에 점으로 표시했다.",
+          "path": "files/linear-functions/student-work/work-19.webp",
+          "width": 1998,
+          "height": 2664
+        },
+        {
+          "id": "work-20",
+          "label": "요금제 선택의 기준 설명하기",
+          "alt": "두 요금이 같아지는 작품 수를 구하고 요금제를 선택한 이유를 글로 적었다.",
+          "path": "files/linear-functions/student-work/work-20.webp",
+          "width": 1998,
+          "height": 2664
+        },
+        {
+          "id": "work-21",
+          "label": "기본요금이 다른 두 직선의 교점",
+          "alt": "요금 그래프 위에 작품별 금액을 찍고, 다섯 작품을 볼 때 두 직선이 만나는 곳을 표시했다.",
+          "path": "files/linear-functions/student-work/work-21.webp",
+          "width": 1998,
+          "height": 2664
+        },
+        {
+          "id": "work-22",
+          "label": "알지오매스로 비교한 두 직선의 기울기",
+          "alt": "디지털 좌표평면에서 원점을 지나는 두 직선이 서로 다른 기울기로 올라가는 모습을 비교했다.",
+          "path": "files/linear-functions/student-work/work-22.webp",
+          "width": 1998,
+          "height": 2664
+        },
+        {
+          "id": "work-23",
+          "label": "활동지 양식 · 일차방정식의 해",
+          "alt": "정수와 분수를 대입해 표를 채운 뒤, 해를 좌표평면에 찍고 어떤 모양이 되는지 설명하는 활동지다.",
+          "path": "files/linear-functions/student-work/work-23.webp",
+          "width": 1998,
+          "height": 2664
+        },
+        {
+          "id": "work-24",
+          "label": "방정식의 해가 모여 만드는 직선",
+          "alt": "표에서 구한 해를 점으로 나타내고, 방정식을 y에 대해 정리해 일차함수의 식과 연결했다.",
+          "path": "files/linear-functions/student-work/work-24.webp",
+          "width": 1998,
+          "height": 2664
+        },
+        {
+          "id": "work-25",
+          "label": "정수와 분수 사이에 점 더 찍기",
+          "alt": "먼저 정수 좌표를 찍고, 그사이에 분수 좌표를 더해 같은 직선 위에 놓이는 모습을 살폈다.",
+          "path": "files/linear-functions/student-work/work-25.webp",
+          "width": 1998,
+          "height": 2664
+        },
+        {
+          "id": "work-26",
+          "label": "점에서 양쪽으로 이어지는 직선",
+          "alt": "일차방정식을 y = −2x + 1로 고쳐 쓰고, x의 범위를 넓혔을 때 그래프가 어떻게 이어지는지 설명했다.",
+          "path": "files/linear-functions/student-work/work-26.webp",
+          "width": 1998,
+          "height": 2664
+        }
+      ]
     },
     {
       "id": "folk-song",
