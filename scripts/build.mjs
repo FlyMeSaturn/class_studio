@@ -406,17 +406,16 @@ ${(isPresentation ? previewSlides : previewPages)(material.pages, material.title
 function editionCard(book) {
   const heading = `<h2 class="edition-year"><time datetime="${book.year}">${book.year}</time></h2>`;
   if (book.status === 'preparing') {
-    return `<li class="edition-card edition-card--pending"><div class="edition-panel">
-${heading}<p class="edition-placeholder" lang="en">Coming Soon</p>
-</div></li>`;
+    return `<li class="edition-card edition-card--pending">${heading}
+<div class="edition-panel"><p class="edition-placeholder" lang="en">Coming Soon</p></div></li>`;
   }
   const pdf = book.files.find(file => file.format === 'PDF');
   const url = href(pdf.path);
-  return `<li class="edition-card"><div class="edition-panel">
-${heading}<img class="edition-cover" src="${href(book.cover)}" width="900" height="1273" alt="${esc(book.title)} 표지">
-<ul class="edition-themes">${book.themes.map(theme => `<li>${esc(theme)}</li>`).join('')}</ul></div>
-<div class="edition-actions"><a class="text-link" href="${url}" target="_blank" rel="noopener">PDF 열기<span class="sr-only"> · ${book.year}년 자료집 (새 탭)</span></a>
-<a class="button" href="${url}" download${pdf.downloadName ? `="${esc(pdf.downloadName)}"` : ''}>${download} 다운로드<span class="sr-only"> · ${book.year}년 자료집</span></a></div></li>`;
+  return `<li class="edition-card">${heading}<div class="edition-panel">
+<img class="edition-cover" src="${href(book.cover)}" width="900" height="1273" alt="${esc(book.title)} 표지">
+<ul class="edition-themes">${book.themes.map(theme => `<li>${esc(theme)}</li>`).join('')}</ul>
+<div class="edition-actions"><a class="button" href="${url}" target="_blank" rel="noopener">${documentIcon} 바로 보기<span class="sr-only"> · ${book.year}년 자료집 PDF (새 탭)</span></a>
+<a class="button" href="${url}" download${pdf.downloadName ? `="${esc(pdf.downloadName)}"` : ''}>${download} 다운로드<span class="sr-only"> · ${book.year}년 자료집</span></a></div></div></li>`;
 }
 
 await write('collection/index.html', page({
