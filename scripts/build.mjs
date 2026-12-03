@@ -1,13 +1,21 @@
 import { mkdir, writeFile, copyFile, rm, readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
-import { root, publicRoot, base, origin, esc, href, sizeLabel, loadCatalog, visibleLessons, resourcePaths } from './catalog.mjs';
+import { root, publicRoot, base, origin, esc, href, sizeLabel, loadCatalog, visibleLessons } from './catalog.mjs';
+import { createDownloadManifest, siteResourcePaths } from './downloads.mjs';
 
 const data = await loadCatalog();
+const downloads = await createDownloadManifest(data);
+const downloadUrls = new Map(downloads.files.map(file => [file.path, file.url]));
+const downloadHref = file => {
+  const url = downloadUrls.get(file);
+  if (!url) throw new Error(`릴리즈에 없는 다운로드 파일: ${file}`);
+  return url;
+};
 const lessons = visibleLessons(data);
 const assetVersions = Object.fromEntries(await Promise.all(['style.css', 'common.js', 'favicon.svg'].map(async name => [name, createHash('sha256').update(await readFile(path.join(publicRoot, 'assets', name))).digest('hex').slice(0, 10)])));
 const versionedAsset = name => `${href(`assets/${name}`)}?v=${assetVersions[name]}`;
-const navigationVersion = createHash('sha256').update(await readFile(new URL(import.meta.url))).update(JSON.stringify(data)).update(JSON.stringify(assetVersions)).digest('hex').slice(0, 12);
+const navigationVersion = createHash('sha256').update(await readFile(new URL(import.meta.url))).update(JSON.stringify(data)).update(downloads.tag).update(JSON.stringify(assetVersions)).digest('hex').slice(0, 12);
 const dist = path.join(root, 'dist');
 // Replace generated output only. The local source-material folder is never copied.
 if (dist !== path.join(root, 'dist')) throw new Error('Invalid output directory');
@@ -125,7 +133,7 @@ function resources(item) {
   if (item.status !== 'published') return '<p class="resource-pending">자료 준비 중입니다.</p>';
   return `<ul class="file-list">${item.files.map(f => `<li>
 <div><strong>${esc(f.label)}</strong><span>${esc(f.format)} · ${sizeLabel(f.bytes)}</span></div>
-<div class="file-actions">${f.format === 'PDF' ? `<a class="text-link" href="${href(f.path)}" target="_blank" rel="noopener">PDF 열기<span class="sr-only"> (새 탭)</span></a>` : ''}<a class="button" href="${href(f.path)}" download${f.downloadName ? `="${esc(f.downloadName)}"` : ''}>${download} 다운로드<span class="sr-only">: ${esc(f.label)}</span></a></div>
+<div class="file-actions">${f.format === 'PDF' ? `<a class="text-link" href="${href(f.path)}" target="_blank" rel="noopener">PDF 열기<span class="sr-only"> (새 탭)</span></a>` : ''}<a class="button" href="${downloadHref(f.path)}" download${f.downloadName ? `="${esc(f.downloadName)}"` : ''}>${download} 다운로드<span class="sr-only">: ${esc(f.label)}</span></a></div>
 </li>`).join('')}</ul>`;
 }
 
@@ -165,7 +173,7 @@ function lessonResources(l) {
   const groups = l.linkGroups || [];
   const materialAction = material => resourceAction(material.label, href(materialRoute(l, material)), {
     kind: material.format, subject: material.subject,
-  }) + (material.downloadLabel ? resourceAction(material.downloadLabel, href(material.path), {
+  }) + (material.downloadLabel ? resourceAction(material.downloadLabel, downloadHref(material.path), {
     kind: material.format, downloadName: material.downloadName,
   }) : '');
   const groupAction = group => {
@@ -175,7 +183,7 @@ function lessonResources(l) {
   };
   const planAction = pdf
     ? resourceAction('지도안', href(`lessons/${l.id}/plan/`), { kind: (plan ?? pdf).format })
-    : plan ? resourceAction('지도안', href(plan.path), { kind: plan.format, downloadName: `수업공방_${l.title}.hwpx` }) : '';
+    : plan ? resourceAction('지도안', downloadHref(plan.path), { kind: plan.format, downloadName: `수업공방_${l.title}.hwpx` }) : '';
   return `<ul class="resource-actions">
 ${materials.filter(material => material.position === 'first').map(materialAction).join('')}
 ${planAction}
@@ -191,7 +199,7 @@ ${l.videos?.length ? resourceAction(songGalleryTitle, href(`lessons/${l.id}/song
 ${additionalFiles.map(f => {
     const url = href(f.path);
     const opensPdf = f.format === 'PDF' ? resourceAction(f.label, url, { kind: f.format, external: true }) : '';
-    const downloadFile = f.download !== false ? resourceAction(f.label, url, { kind: f.format, downloadName: true }) : '';
+    const downloadFile = f.download !== false ? resourceAction(f.label, downloadHref(f.path), { kind: f.format, downloadName: true }) : '';
     return opensPdf + downloadFile;
   }).join('')}
 ${(l.links || []).filter(link => link.position !== 'before-artifacts').map(externalAction).join('')}
@@ -212,7 +220,7 @@ ${format === 'PPTX'
   : `<span>PDF 미리보기 · ${pages.length}쪽</span>${pages.length > 1 ? pageSelector(pages, title) : ''}`}
 ${zoom ? '<button type="button" class="text-link" data-plan-zoom aria-pressed="false">크게 보기</button>' : ''}
 <a class="text-link" href="${href(pdf)}" target="_blank" rel="noopener">PDF 열기<span class="sr-only"> (새 탭)</span></a>
-<a class="button material-download" href="${href(path)}" download="${esc(downloadName)}">${download}<span>${esc(downloadLabel)}</span></a>
+<a class="button material-download" href="${downloadHref(path)}" download="${esc(downloadName)}">${download}<span>${esc(downloadLabel)}</span></a>
 </div>`;
 }
 
@@ -244,7 +252,7 @@ function activityFiles(group) {
     const downloadTitle = group.links?.length ? `${group.title} - ${file.label}` : file.label;
     const downloadName = `${downloadTitle}.${file.format.toLowerCase()}`;
     if (!file.previewPages?.length) {
-      actions.push(resourceAction(file.label, href(file.path), { kind: file.format, downloadName }));
+      actions.push(resourceAction(file.label, downloadHref(file.path), { kind: file.format, downloadName }));
       continue;
     }
     const label = esc(file.label);
@@ -256,7 +264,7 @@ function activityFiles(group) {
 <span>${caption}</span></a>`;
     }).join('');
     previews.push(`<section class="worksheet-preview"><header class="worksheet-heading"><h2>${label}</h2>
-<a class="button" href="${href(file.path)}" download="${esc(downloadName)}" aria-label="${label} ${esc(file.format)} 다운로드">${download} ${esc(file.format)} 다운로드</a></header>
+<a class="button" href="${downloadHref(file.path)}" download="${esc(downloadName)}" aria-label="${label} ${esc(file.format)} 다운로드">${download} ${esc(file.format)} 다운로드</a></header>
 <div class="worksheet-pages">${pages}</div></section>`);
   }
   const layouts = { 'class-grid': 'class-board-grid', 'link-pair': 'resource-link-pair' };
@@ -294,7 +302,7 @@ ${activityFiles(group)}</div>`
       body: `<div class="shell viewer-shell">
 <div class="viewer-heading"><p>${app.subject ? `${subjectTag(app.subject)} ` : ''}${esc(l.title)}</p><h1>${esc(app.title)}</h1>
 <div class="viewer-tools lesson-app-downloads">
-<a class="button material-download" href="${appUrl}" download="${esc(app.downloadName ?? `${app.title}.html`)}">${download}<span>앱 파일(.html) 다운받기</span></a>
+<a class="button material-download" href="${downloadHref(app.path)}" download="${esc(app.downloadName ?? `${app.title}.html`)}">${download}<span>앱 파일(.html) 다운받기</span></a>
 ${app.manual ? `<a class="button material-download" href="${href(`${route}manual/`)}" aria-label="사용 설명서 다운받기 (PDF 미리보기)">${download}<span>사용 설명서 다운받기</span></a>` : ''}
 </div></div>
 <iframe class="lesson-app-frame" src="${appUrl}" title="${esc(app.title)}" sandbox="allow-scripts allow-downloads"></iframe>
@@ -417,7 +425,7 @@ async function editionCard(book) {
 <img class="edition-cover" src="${href(book.cover)}" width="900" height="1273" alt="${esc(book.title)} 표지">
 <ul class="edition-themes">${book.themes.map(theme => `<li>${esc(theme)}</li>`).join('')}</ul>
 <div class="edition-actions"><a class="button" href="${url}" target="_blank" rel="noopener">${documentIcon} 바로 보기<span class="sr-only"> · ${book.year}년 자료집 PDF (새 탭)</span></a>
-<a class="button" href="${url}" download${pdf.downloadName ? `="${esc(pdf.downloadName)}"` : ''}>${download} 다운로드<span class="sr-only"> · ${book.year}년 자료집</span></a></div></div></li>`;
+<a class="button" href="${downloadHref(pdf.path)}" download${pdf.downloadName ? `="${esc(pdf.downloadName)}"` : ''}>${download} 다운로드<span class="sr-only"> · ${book.year}년 자료집</span></a></div></div></li>`;
 }
 
 const editionCards = await Promise.all(data.collections.map(editionCard));
@@ -465,7 +473,7 @@ const selected = new Set([
   'assets/fonts/NotoSerifKR-Slogan.woff2' // Keep the previous face available for cached stylesheets.
 ]);
 for (const item of [...lessons, ...data.collections]) {
-  if (item.status === 'published') for (const asset of resourcePaths(item)) selected.add(asset);
+  if (item.status === 'published') for (const asset of siteResourcePaths(item, downloads)) selected.add(asset);
 }
 for (const asset of selected) {
   const target = path.join(dist, asset);
@@ -476,3 +484,4 @@ await write('.nojekyll', '');
 const routes = ['', 'library/', 'collection/', 'about/', ...lessons.flatMap(l => [`lessons/${l.id}/`, ...(l.status === 'published' && l.planPages?.length ? [`lessons/${l.id}/plan/`] : []), ...(l.status === 'published' && l.photos?.length ? [`lessons/${l.id}/photos/`] : []), ...(l.status === 'published' && l.artifacts?.length ? [`lessons/${l.id}/artifacts/`, ...l.artifacts.map(a => `lessons/${l.id}/artifacts/${a.id}/`)] : []), ...(l.status === 'published' && l.videos?.length ? [`lessons/${l.id}/songs/`] : []), ...(l.status === 'published' && linkedApps(l).length ? [`lessons/${l.id}/apps/`] : []), ...(l.status === 'published' ? embeddedApps(l).flatMap(app => app.manual ? [appRoute(l, app), `${appRoute(l, app)}manual/`] : [appRoute(l, app)]) : []), ...(l.status === 'published' ? (l.materials || []).map(material => materialRoute(l, material)) : [])])];
 await write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${routes.map(r => `<url><loc>${origin}${href(r)}</loc></url>`).join('')}</urlset>`);
 console.log(`Built ${routes.length} pages + 404; ${lessons.length} lessons; ${[...lessons, ...data.collections].flatMap(x => x.files ?? []).length} teaching files. Base: ${base}`);
+console.log(`Downloads: ${downloads.files.length} files in GitHub release ${downloads.tag}.`);

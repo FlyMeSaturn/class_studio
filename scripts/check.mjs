@@ -1,7 +1,10 @@
 import { readFile, readdir, stat } from 'node:fs/promises';
 import path from 'node:path';
-import { root, base, loadCatalog, visibleLessons, resourcePaths } from './catalog.mjs';
+import { root, base, loadCatalog, visibleLessons } from './catalog.mjs';
+import { createDownloadManifest, siteResourcePaths } from './downloads.mjs';
 const data=await loadCatalog();
+const downloads=await createDownloadManifest(data);
+const downloadUrls=new Set(downloads.files.map(file=>file.url));
 const dist=path.join(root,'dist');
 const failures=[];
 const publishedLessons=visibleLessons(data).filter(lesson=>lesson.status==='published');
@@ -22,6 +25,10 @@ for(const file of all){bytes+=(await stat(file)).size;if(!file.endsWith('.html')
     if(/data-share|class="hero-browse"/.test(html))failures.push(`${file}: 삭제한 주소 복사 또는 메인 바로가기 버튼이 남아 있습니다.`);
   }
   if(/notion\.com|OneDrive|C:\\Users|010-\d/.test(html))failures.push(`${file}: 비공개 출처 또는 로컬 정보 노출`);
+  if(!app)for(const [anchor] of html.matchAll(/<a\b[^>]*\sdownload(?:[\s=>])[^>]*>/g)){
+    const url=anchor.match(/\bhref="([^"]+)"/)?.[1];
+    if(!downloadUrls.has(url))failures.push(`${file}: 릴리즈에 연결되지 않은 다운로드 ${url}`);
+  }
   for(const [,value] of html.matchAll(/(?:href|src)="([^"]+)"/g)){
     if(value.startsWith('#')||/^(https:|mailto:)/.test(value)||(app&&value.startsWith('data:')))continue;
     if(!value.startsWith(base)){failures.push(`${file}: 하위 경로 오류 ${value}`);continue;}
@@ -29,7 +36,7 @@ for(const file of all){bytes+=(await stat(file)).size;if(!file.endsWith('.html')
     try{const s=await stat(target);if(s.isDirectory())await stat(path.join(target,'index.html'));}catch{failures.push(`${file}: 없는 내부 링크 ${value}`);}
   }
 }
-const allowed=new Set([...visibleLessons(data),...data.collections].filter(x=>x.status==='published').flatMap(resourcePaths));
+const allowed=new Set([...visibleLessons(data),...data.collections].filter(x=>x.status==='published').flatMap(item=>siteResourcePaths(item,downloads)));
 for(const file of all){const rel=path.relative(dist,file).replaceAll('\\','/');if(rel.startsWith('files/')&&!allowed.has(rel))failures.push(`등록되지 않은 공개 파일: ${rel}`);}
 if(bytes>950*1024*1024)failures.push('게시 사이트가 950 MB를 초과합니다.');
 if(failures.length){console.error(failures.join('\n'));process.exit(1);}
