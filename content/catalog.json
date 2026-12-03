@@ -12,20 +12,26 @@
       "title": "교과융합"
     }
   ],
-  "collection": {
-    "title": "수업공방 일반화자료집",
-    "year": 2026,
-    "status": "published",
-    "description": "개념 기반 탐구학습과 교과융합 수업 자료집입니다.",
-    "files": [
-      {
-        "label": "2026 수업공방 일반화자료집",
-        "format": "PDF",
-        "downloadName": "2026 교단지원 자료개발 교육연구회-수업공방 일반화자료.pdf",
-        "path": "files/collection/class-studio-2026.pdf"
-      }
-    ]
-  },
+  "collections": [
+    {
+      "year": 2026,
+      "status": "published",
+      "title": "수업공방 일반화자료집",
+      "themes": ["개념 기반 탐구학습", "교과융합 수업"],
+      "cover": "files/collection/class-studio-2026-cover.webp",
+      "files": [
+        {
+          "label": "2026 수업공방 일반화자료집",
+          "format": "PDF",
+          "downloadName": "2026 교단지원 자료개발 교육연구회-수업공방 일반화자료.pdf",
+          "path": "files/collection/class-studio-2026.pdf"
+        }
+      ]
+    },
+    { "year": 2027, "status": "preparing" },
+    { "year": 2028, "status": "preparing" },
+    { "year": 2029, "status": "preparing" }
+  ],
   "lessons": [
     {
       "id": "force-and-change",

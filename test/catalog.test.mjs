@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtemp,mkdir,writeFile,rm,readFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { root,validateCatalog,visibleLessons } from '../scripts/catalog.mjs';
+import { root,validateCatalog,visibleLessons,resourcePaths } from '../scripts/catalog.mjs';
 const source=JSON.parse(await readFile(path.join(root,'content/catalog.json'),'utf8'));
 test('catalog has valid metadata and the required two-part structure',async()=>{
   const d=await validateCatalog(structuredClone(source));assert.deepEqual(d.parts.map(p=>p.id),['inquiry','integration']);assert.ok(d.lessons.length>0);
@@ -22,13 +22,32 @@ test('file metadata uses actual bytes and prevents absent files, traversal and f
       Object.assign(l,{status:'preparing',files:[],photos:[],planPages:[],artifacts:[],links:[],linkGroups:[],videos:[],webApps:[],materials:[]});
     }
     Object.assign(d.lessons[0],{status:'published',files:[{label:'검증용',format:'PDF',path:'files/fixture.pdf',bytes:999}]});
-    Object.assign(d.collection,{status:'published',files:[{label:'자료집',format:'PDF',path:'files/fixture.pdf'}]});
+    await writeFile(path.join(temp,'files','cover.webp'),'COVER FIXTURE');
+    d.collections=[{year:2026,status:'published',title:'검증용 자료집',themes:['검증용 주제'],cover:'files/cover.webp',files:[{label:'자료집',format:'PDF',path:'files/fixture.pdf'}]}];
     await validateCatalog(d,temp);assert.equal(d.lessons[0].files[0].bytes,27);
-    assert.equal(d.collection.files[0].bytes,27);
+    assert.equal(d.collections[0].files[0].bytes,27);
     d.lessons[0].files[0].path='files/missing.pdf';await assert.rejects(validateCatalog(d,temp),/파일이 없습니다/);
     d.lessons[0].files[0].path='files/../../secret.pdf';await assert.rejects(validateCatalog(d,temp),/안전한/);
     d.lessons[0].files[0]={label:'검증용',format:'HWPX',path:'files/fixture.pdf'};await assert.rejects(validateCatalog(d,temp),/확장자와 형식/);
   }finally{await rm(temp,{recursive:true,force:true});}
+});
+
+test('annual collections publish their cover and PDF and reserve empty years', async () => {
+  const catalog = structuredClone(source);
+  const published = catalog.collections.find(book => book.status === 'published');
+  const upcoming = {year: published.year + 1, status: 'preparing'};
+  catalog.collections = [published, upcoming];
+  await validateCatalog(catalog);
+  assert.deepEqual(resourcePaths(published), [...published.files.map(file => file.path), published.cover]);
+  assert.deepEqual(resourcePaths(upcoming), []);
+  upcoming.year = published.year;
+  await assert.rejects(validateCatalog(catalog), /고유한 연도/);
+  upcoming.year++;
+  upcoming.cover = published.cover;
+  await assert.rejects(validateCatalog(catalog), /공개 상태/);
+  delete upcoming.cover;
+  delete published.cover;
+  await assert.rejects(validateCatalog(catalog), /표지 이미지/);
 });
 
 test('artifact-only lessons support viewers while rejecting route collisions and missing images',async()=>{

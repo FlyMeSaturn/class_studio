@@ -108,7 +108,7 @@ const home = page({
 const library = page({
   title: '수업 자료', description: '수업공방의 개념 기반 탐구학습과 교과융합 수업 자료.', route: 'library/', current: 'library',
   body: `<div class="shell library">
-<div class="library-heading" id="lessons" tabindex="-1"><h1>수업 자료</h1><nav class="part-index" aria-label="수업 분류">${data.parts.map(p => `<a href="#${p.id}"><span>${p.number}</span>${esc(p.title)}</a>`).join('')}</nav></div>
+<div class="library-heading" id="lessons" tabindex="-1"><h1 class="sr-only">수업 자료</h1><nav class="part-index" aria-label="수업 분류">${data.parts.map(p => `<a href="#${p.id}"><span>${p.number}</span>${esc(p.title)}</a>`).join('')}</nav></div>
 ${data.parts.map(section).join('')}
 </div>`
 });
@@ -141,7 +141,7 @@ function resourceBadge(kind) {
   return `<span class="resource-icon"${fileFormat ? ` data-format="${fileFormat}"` : ''}>${icon}${fileFormat ? `<span class="resource-format">${fileFormat}</span>` : ''}</span>`;
 }
 
-function resourceAction(title, url, { kind = 'link', fileFormats = [], subject, detail, external, downloadName } = {}) {
+function resourceAction(title, url, { kind = 'link', fileFormats = [], subject, external, downloadName } = {}) {
   const badge = resourceBadge(kind);
   const badges = fileFormats.length
     ? `<span class="resource-badges">${badge}${kind === 'link' ? '<span class="sr-only">외부 링크 및 </span>' : ''}${fileFormats.map(resourceBadge).join('')}</span>`
@@ -149,9 +149,9 @@ function resourceAction(title, url, { kind = 'link', fileFormats = [], subject, 
   const downloadAttr = downloadName === true ? ' download' : downloadName ? ` download="${esc(downloadName)}"` : '';
   const externalAttr = external ? ' target="_blank" rel="noopener noreferrer"' : '';
   return `<li><a class="resource-action" href="${url}"${downloadAttr}${externalAttr}>
-<span class="resource-copy"><span class="resource-title">${subject ? subjectTag(subject) : ''}<strong>${esc(title)}</strong></span>${detail ? `<small>${esc(detail)}</small>` : ''}</span>
+<span class="resource-title">${subject ? subjectTag(subject) : ''}<strong>${esc(title)}</strong></span>
 ${badges}
-${external ? '<span class="sr-only"> (새 탭)</span>' : ''}</a></li>`;
+${downloadName ? '<span class="sr-only"> 다운로드</span>' : ''}${external ? '<span class="sr-only"> (새 탭)</span>' : ''}</a></li>`;
 }
 
 const externalAction = link => resourceAction(link.label, esc(link.url), { external: true });
@@ -175,14 +175,14 @@ function lessonResources(l) {
   };
   const planAction = pdf
     ? resourceAction('지도안', href(`lessons/${l.id}/plan/`), { kind: (plan ?? pdf).format })
-    : plan ? resourceAction('지도안', href(plan.path), { kind: plan.format, detail: '다운로드', downloadName: `수업공방_${l.title}.hwpx` }) : '';
+    : plan ? resourceAction('지도안', href(plan.path), { kind: plan.format, downloadName: `수업공방_${l.title}.hwpx` }) : '';
   return `<ul class="resource-actions">
 ${materials.filter(material => material.position === 'first').map(materialAction).join('')}
 ${planAction}
 ${groups.filter(group => group.position !== 'last').map(groupAction).join('')}
 ${materials.filter(material => material.position !== 'first').map(materialAction).join('')}
 ${embeddedApps(l).map(app => resourceAction(app.title, href(appRoute(l, app)), {
-    kind: 'HTML', subject: app.subject, detail: '웹앱 실행',
+    kind: 'HTML', subject: app.subject,
   })).join('')}
 ${l.photos?.length ? resourceAction(l.photoSubject ? '활동 사진 보기' : '수업 사진 보기', href(`lessons/${l.id}/photos/`), { kind: 'photo' }) : ''}
 ${(l.links || []).filter(link => link.position === 'before-artifacts').map(externalAction).join('')}
@@ -190,8 +190,8 @@ ${l.artifacts?.length && l.showArtifactGalleryLink !== false ? resourceAction(l.
 ${l.videos?.length ? resourceAction(songGalleryTitle, href(`lessons/${l.id}/songs/`), { kind: 'video' }) : ''}
 ${additionalFiles.map(f => {
     const url = href(f.path);
-    const opensPdf = f.format === 'PDF' ? resourceAction(f.label, url, { kind: f.format, detail: '바로 보기', external: true }) : '';
-    const downloadFile = f.download !== false ? resourceAction(f.label, url, { kind: f.format, detail: '다운로드', downloadName: true }) : '';
+    const opensPdf = f.format === 'PDF' ? resourceAction(f.label, url, { kind: f.format, external: true }) : '';
+    const downloadFile = f.download !== false ? resourceAction(f.label, url, { kind: f.format, downloadName: true }) : '';
     return opensPdf + downloadFile;
   }).join('')}
 ${(l.links || []).filter(link => link.position !== 'before-artifacts').map(externalAction).join('')}
@@ -244,7 +244,7 @@ function activityFiles(group) {
     const downloadTitle = group.links?.length ? `${group.title} - ${file.label}` : file.label;
     const downloadName = `${downloadTitle}.${file.format.toLowerCase()}`;
     if (!file.previewPages?.length) {
-      actions.push(resourceAction(file.label, href(file.path), { kind: file.format, detail: '다운로드', downloadName }));
+      actions.push(resourceAction(file.label, href(file.path), { kind: file.format, downloadName }));
       continue;
     }
     const label = esc(file.label);
@@ -403,13 +403,26 @@ ${(isPresentation ? previewSlides : previewPages)(material.pages, material.title
   }
 }
 
+function editionCard(book) {
+  const heading = `<h2 class="edition-year"><time datetime="${book.year}">${book.year}</time></h2>`;
+  if (book.status === 'preparing') {
+    return `<li class="edition-card edition-card--pending"><div class="edition-panel">
+${heading}<p class="edition-placeholder" lang="en">Coming Soon</p>
+</div></li>`;
+  }
+  const pdf = book.files.find(file => file.format === 'PDF');
+  const url = href(pdf.path);
+  return `<li class="edition-card"><div class="edition-panel">
+${heading}<img class="edition-cover" src="${href(book.cover)}" width="900" height="1273" alt="${esc(book.title)} 표지">
+<ul class="edition-themes">${book.themes.map(theme => `<li>${esc(theme)}</li>`).join('')}</ul></div>
+<div class="edition-actions"><a class="text-link" href="${url}" target="_blank" rel="noopener">PDF 열기<span class="sr-only"> · ${book.year}년 자료집 (새 탭)</span></a>
+<a class="button" href="${url}" download${pdf.downloadName ? `="${esc(pdf.downloadName)}"` : ''}>${download} 다운로드<span class="sr-only"> · ${book.year}년 자료집</span></a></div></li>`;
+}
+
 await write('collection/index.html', page({
-  title: '전체 자료집', description: data.collection.description, route: 'collection/', current: 'collection',
-  body: `<div class="shell reading-page"><h1>전체 자료집</h1>
-<div class="book-layout"><div class="book-title"><span>${data.collection.year}</span><h2>${esc(data.collection.title)}</h2><p>개념 기반 탐구학습<br>교과융합</p><strong>수업공방</strong></div>
-<div class="book-description"><section class="resources" aria-labelledby="collection-files"><div class="resource-heading"><h2 id="collection-files">자료집 다운로드</h2></div>${resources(data.collection)}</section></div></div>
-<section class="contents-list"><h2>목차</h2>${data.parts.map(p => `<div><h3>${p.number} ${esc(p.title)}</h3><ol>${lessons.filter(l => l.part === p.id).map(l => `<li><a href="${href(`lessons/${l.id}/`)}">${esc(l.title)}${arrow}</a></li>`).join('')}</ol></div>`).join('')}</section>
-</div>`
+  title: '자료집', description: '수업공방의 연도별 일반화자료집을 PDF로 열거나 내려받을 수 있습니다.', route: 'collection/', current: 'collection',
+  body: `<div class="shell edition-library"><h1 class="sr-only">연도별 수업공방 자료집</h1>
+<ul class="edition-grid">${data.collections.map(editionCard).join('\n')}</ul></div>`
 }));
 
 await write('about/index.html', page({
@@ -449,7 +462,7 @@ const selected = new Set([
   'assets/fonts/NotoSerifKR-Slogan600.woff2', 'assets/fonts/NotoSerifKR-OFL.txt',
   'assets/fonts/NotoSerifKR-Slogan.woff2' // Keep the previous face available for cached stylesheets.
 ]);
-for (const item of [...lessons, data.collection]) {
+for (const item of [...lessons, ...data.collections]) {
   if (item.status === 'published') for (const asset of resourcePaths(item)) selected.add(asset);
 }
 for (const asset of selected) {
@@ -460,4 +473,4 @@ for (const asset of selected) {
 await write('.nojekyll', '');
 const routes = ['', 'library/', 'collection/', 'about/', ...lessons.flatMap(l => [`lessons/${l.id}/`, ...(l.status === 'published' && l.planPages?.length ? [`lessons/${l.id}/plan/`] : []), ...(l.status === 'published' && l.photos?.length ? [`lessons/${l.id}/photos/`] : []), ...(l.status === 'published' && l.artifacts?.length ? [`lessons/${l.id}/artifacts/`, ...l.artifacts.map(a => `lessons/${l.id}/artifacts/${a.id}/`)] : []), ...(l.status === 'published' && l.videos?.length ? [`lessons/${l.id}/songs/`] : []), ...(l.status === 'published' && linkedApps(l).length ? [`lessons/${l.id}/apps/`] : []), ...(l.status === 'published' ? embeddedApps(l).flatMap(app => app.manual ? [appRoute(l, app), `${appRoute(l, app)}manual/`] : [appRoute(l, app)]) : []), ...(l.status === 'published' ? (l.materials || []).map(material => materialRoute(l, material)) : [])])];
 await write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${routes.map(r => `<url><loc>${origin}${href(r)}</loc></url>`).join('')}</urlset>`);
-console.log(`Built ${routes.length} pages + 404; ${lessons.length} lessons; ${[...lessons, data.collection].flatMap(x => x.files).length} teaching files. Base: ${base}`);
+console.log(`Built ${routes.length} pages + 404; ${lessons.length} lessons; ${[...lessons, ...data.collections].flatMap(x => x.files ?? []).length} teaching files. Base: ${base}`);

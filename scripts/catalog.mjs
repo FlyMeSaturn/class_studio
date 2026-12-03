@@ -10,7 +10,8 @@ export const href = value => base + value.replace(/^\/+/, '');
 export const sizeLabel = bytes => bytes < 1024 * 1024 ? `${(bytes / 1024).toFixed(1)} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 
 export const resourcePaths = item => [
-  ...item.files.map(file => file.path),
+  ...(item.files || []).map(file => file.path),
+  ...(item.status === 'published' && item.cover ? [item.cover] : []),
   ...(item.linkGroups || []).flatMap(group => (group.files || []).flatMap(file => [
     file.path, ...(file.previewPages || []).map(page => page.path),
   ])),
@@ -211,11 +212,34 @@ export async function validateCatalog(data, assetRoot = publicRoot) {
     await webApps(lesson);
     await materials(lesson);
   }
-  if (!data.collection) errors.push('collection이 필요합니다.');
-  else {
-    for (const k of ['title','description']) requireText(data.collection[k], `collection.${k}`);
-    if (!Number.isInteger(data.collection.year)) errors.push('collection.year: 연도가 필요합니다.');
-    await files(data.collection, 'collection');
+  const years = new Set();
+  if (!Array.isArray(data.collections)) errors.push('collections: 배열이 필요합니다.');
+  for (const book of Array.isArray(data.collections) ? data.collections : []) {
+    if (!Number.isInteger(book?.year) || years.has(book.year)) {
+      errors.push('자료집마다 고유한 연도가 필요합니다.');
+      continue;
+    }
+    years.add(book.year);
+    const label = `${book.year}년 자료집`;
+    if (book.status === 'preparing') {
+      if (book.cover || book.files?.length) errors.push(`${label}: 표지와 PDF는 공개 상태에서 등록합니다.`);
+      continue;
+    }
+    if (book.status !== 'published') {
+      errors.push(`${label}: 잘못된 공개 상태`);
+      continue;
+    }
+    requireText(book.title, `${label}.title`);
+    if (!Array.isArray(book.themes) || !book.themes.length || book.themes.some(t => typeof t !== 'string' || !t.trim())) {
+      errors.push(`${label}: 주제 목록이 필요합니다.`);
+    }
+    if (!Array.isArray(book.files) || !book.files.some(f => f?.format === 'PDF')) errors.push(`${label}: 자료집 PDF가 필요합니다.`);
+    await files(book, label);
+    if (typeof book.cover !== 'string' || !/\.(webp|png|jpe?g)$/i.test(book.cover)) {
+      errors.push(`${label}: 표지 이미지가 필요합니다.`);
+    } else {
+      await files({status: 'published', files: [{label: '표지', path: book.cover, format: path.extname(book.cover).slice(1).toUpperCase()}]}, label);
+    }
   }
   if (errors.length) throw new Error(errors.join('\n'));
   return data;
