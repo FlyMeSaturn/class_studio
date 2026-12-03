@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-30",
+  "updated": "2026-12-03",
   "parts": [
     {
       "id": "inquiry",
@@ -33,9 +33,9 @@
       ],
       "summary": "생활 속 힘의 사례를 분류하고 힘의 크기와 방향을 화살표로 나타냅니다.",
       "author": "전주양현중학교 이솔",
-      "source": "수업공방 개념 기반 탐구학습 지도안 취합 원고",
+      "source": "2026 교단지원 자료개발 교육연구회 수업공방 일반화자료",
       "status": "published",
-      "updated": "2026-11-16",
+      "updated": "2026-12-03",
       "tags": [
         "힘",
         "변화",
@@ -88,11 +88,6 @@
         },
         {
           "path": "files/force-and-change/page-06-name-fixed.webp",
-          "width": 1012,
-          "height": 1430
-        },
-        {
-          "path": "files/force-and-change/page-07-name-fixed.webp",
           "width": 1012,
           "height": 1430
         }
@@ -179,9 +174,9 @@
       ],
       "summary": "방정식의 해를 좌표평면에 나타내고 두 요금제의 그래프와 교점을 해석합니다.",
       "author": "홍유빈",
-      "source": "수업공방 개념 기반 탐구학습 지도안 취합 원고",
+      "source": "2026 교단지원 자료개발 교육연구회 수업공방 일반화자료",
       "status": "published",
-      "updated": "2026-11-30",
+      "updated": "2026-12-03",
       "tags": [
         "일차함수",
         "일차방정식",
@@ -235,21 +230,6 @@
         },
         {
           "path": "files/linear-functions/page-06-name-fixed.webp",
-          "width": 1012,
-          "height": 1430
-        },
-        {
-          "path": "files/linear-functions/page-07-name-fixed.webp",
-          "width": 1012,
-          "height": 1430
-        },
-        {
-          "path": "files/linear-functions/page-08-name-fixed.webp",
-          "width": 1012,
-          "height": 1430
-        },
-        {
-          "path": "files/linear-functions/page-09-name-fixed.webp",
           "width": 1012,
           "height": 1430
         }
@@ -622,9 +602,9 @@
       ],
       "summary": "옹헤야와 통영개타령을 배우고 학교생활을 담은 노랫말로 바꿔 부릅니다.",
       "author": "왕가람",
-      "source": "수업공방 개념 기반 탐구학습 지도안 취합 원고",
+      "source": "2026 교단지원 자료개발 교육연구회 수업공방 일반화자료",
       "status": "published",
-      "updated": "2026-11-19",
+      "updated": "2026-12-03",
       "tags": [
         "민요",
         "변화와 지속",
@@ -942,9 +922,9 @@
       ],
       "summary": "세계 시장의 문화를 비교하고 외국인을 위한 한국 여행 안내서를 만듭니다.",
       "author": "김연성",
-      "source": "수업공방 개념 기반 탐구학습 지도안 취합 원고",
+      "source": "2026 교단지원 자료개발 교육연구회 수업공방 일반화자료",
       "status": "published",
-      "updated": "2026-11-20",
+      "updated": "2026-12-03",
       "tags": [
         "의사소통",
         "문화",
@@ -998,11 +978,6 @@
         },
         {
           "path": "files/language-and-culture/page-06-name-fixed.webp",
-          "width": 1012,
-          "height": 1430
-        },
-        {
-          "path": "files/language-and-culture/page-07-name-fixed.webp",
           "width": 1012,
           "height": 1430
         }
@@ -1093,9 +1068,9 @@
       ],
       "summary": "일기도와 위성영상에서 날씨의 규칙을 찾고 새로운 일기도로 날씨를 예보합니다.",
       "author": "박유진",
-      "source": "수업공방 개념 기반 탐구학습 지도안 취합 원고",
+      "source": "2026 교단지원 자료개발 교육연구회 수업공방 일반화자료",
       "status": "published",
-      "updated": "2026-11-16",
+      "updated": "2026-12-03",
       "tags": [
         "기압",
         "바람",
@@ -1238,9 +1213,9 @@
       ],
       "summary": "자격루의 작동 원리와 역사적 의미를 알아보고 조선시대 방문(榜文)으로 씁니다.",
       "author": "역사 심재희 · 과학 박유진",
-      "source": "「전북교육」 제71호 수업공방 소개 원고 · 교과융합 프로젝트",
+      "source": "2026 교단지원 자료개발 교육연구회 수업공방 일반화자료",
       "status": "published",
-      "updated": "2026-11-30",
+      "updated": "2026-12-03",
       "tags": [
         "자격루",
         "에너지 전환",
@@ -1267,7 +1242,18 @@
           "subject": "융합"
         }
       ],
-      "files": [],
+      "files": [
+        {
+          "label": "지도안 PDF",
+          "format": "PDF",
+          "path": "files/jagyeongnu/lesson-plan.pdf"
+        },
+        {
+          "label": "지도안 HWPX",
+          "format": "HWPX",
+          "path": "files/jagyeongnu/lesson-plan.hwpx"
+        }
+      ],
       "photoSubject": "역사",
       "photos": [
         {
@@ -1548,6 +1534,58 @@
             }
           ]
         }
+      ],
+      "planPages": [
+        {
+          "path": "files/jagyeongnu/page-01.webp",
+          "width": 1012,
+          "height": 1430
+        },
+        {
+          "path": "files/jagyeongnu/page-02.webp",
+          "width": 1012,
+          "height": 1430
+        },
+        {
+          "path": "files/jagyeongnu/page-03.webp",
+          "width": 1012,
+          "height": 1430
+        },
+        {
+          "path": "files/jagyeongnu/page-04.webp",
+          "width": 1012,
+          "height": 1430
+        },
+        {
+          "path": "files/jagyeongnu/page-05.webp",
+          "width": 1012,
+          "height": 1430
+        },
+        {
+          "path": "files/jagyeongnu/page-06.webp",
+          "width": 1012,
+          "height": 1430
+        },
+        {
+          "path": "files/jagyeongnu/page-07.webp",
+          "width": 1012,
+          "height": 1430
+        },
+        {
+          "path": "files/jagyeongnu/page-08.webp",
+          "width": 1012,
+          "height": 1430
+        },
+        {
+          "path": "files/jagyeongnu/page-09.webp",
+          "width": 1012,
+          "height": 1430
+        },
+        {
+          "path": "files/jagyeongnu/page-10.webp",
+          "width": 1012,
+          "height": 1430
+        }
       ]
     },
     {
@@ -1565,9 +1603,9 @@
       ],
       "summary": "나만의 별자리에 조선의 가치관을 담은 신화를 짓고 입체 작품으로 만듭니다.",
       "author": "과학 박유진 · 역사 심재희 · 미술 임하림",
-      "source": "「전북교육」 제71호 수업공방 소개 원고 · 교과융합 프로젝트",
+      "source": "2026 교단지원 자료개발 교육연구회 수업공방 일반화자료",
       "status": "published",
-      "updated": "2026-11-30",
+      "updated": "2026-12-03",
       "tags": [
         "별자리",
         "신화",
@@ -1598,7 +1636,18 @@
           "subject": "미술"
         }
       ],
-      "files": [],
+      "files": [
+        {
+          "label": "지도안 PDF",
+          "format": "PDF",
+          "path": "files/constellation-myth/lesson-plan.pdf"
+        },
+        {
+          "label": "지도안 HWPX",
+          "format": "HWPX",
+          "path": "files/constellation-myth/lesson-plan.hwpx"
+        }
+      ],
       "photoSubject": "미술",
       "linkGroups": [
         {
@@ -2084,6 +2133,78 @@
               "height": 844
             }
           ]
+        }
+      ],
+      "planPages": [
+        {
+          "path": "files/constellation-myth/page-01.webp",
+          "width": 1012,
+          "height": 1430
+        },
+        {
+          "path": "files/constellation-myth/page-02.webp",
+          "width": 1012,
+          "height": 1430
+        },
+        {
+          "path": "files/constellation-myth/page-03.webp",
+          "width": 1012,
+          "height": 1430
+        },
+        {
+          "path": "files/constellation-myth/page-04.webp",
+          "width": 1012,
+          "height": 1430
+        },
+        {
+          "path": "files/constellation-myth/page-05.webp",
+          "width": 1012,
+          "height": 1430
+        },
+        {
+          "path": "files/constellation-myth/page-06.webp",
+          "width": 1012,
+          "height": 1430
+        },
+        {
+          "path": "files/constellation-myth/page-07.webp",
+          "width": 1012,
+          "height": 1430
+        },
+        {
+          "path": "files/constellation-myth/page-08.webp",
+          "width": 1012,
+          "height": 1430
+        },
+        {
+          "path": "files/constellation-myth/page-09.webp",
+          "width": 1012,
+          "height": 1430
+        },
+        {
+          "path": "files/constellation-myth/page-10.webp",
+          "width": 1012,
+          "height": 1430
+        },
+        {
+          "path": "files/constellation-myth/page-11.webp",
+          "width": 1012,
+          "height": 1430
+        },
+        {
+          "path": "files/constellation-myth/page-12.webp",
+          "width": 1012,
+          "height": 1430
+        },
+        {
+          "path": "files/constellation-myth/page-13.webp",
+          "width": 1012,
+          "height": 1430
+        },
+        {
+          "path": "files/constellation-myth/page-14.webp",
+          "width": 1012,
+          "height": 1430
         }
       ]
     }
