@@ -403,14 +403,16 @@ ${(isPresentation ? previewSlides : previewPages)(material.pages, material.title
   }
 }
 
-function editionCard(book) {
+async function editionCard(book) {
   const heading = `<h2 class="edition-year"><time datetime="${book.year}">${book.year}</time></h2>`;
   if (book.status === 'preparing') {
     return `<li class="edition-card edition-card--pending">${heading}
 <div class="edition-panel"><p class="edition-placeholder" lang="en">Coming Soon</p></div></li>`;
   }
   const pdf = book.files.find(file => file.format === 'PDF');
-  const url = href(pdf.path);
+  const pdfBytes = await readFile(path.join(publicRoot, pdf.path));
+  const revision = createHash('sha256').update(pdfBytes).digest('hex').slice(0, 12);
+  const url = `${href(pdf.path)}?v=${revision}`;
   return `<li class="edition-card">${heading}<div class="edition-panel">
 <img class="edition-cover" src="${href(book.cover)}" width="900" height="1273" alt="${esc(book.title)} 표지">
 <ul class="edition-themes">${book.themes.map(theme => `<li>${esc(theme)}</li>`).join('')}</ul>
@@ -418,10 +420,11 @@ function editionCard(book) {
 <a class="button" href="${url}" download${pdf.downloadName ? `="${esc(pdf.downloadName)}"` : ''}>${download} 다운로드<span class="sr-only"> · ${book.year}년 자료집</span></a></div></div></li>`;
 }
 
+const editionCards = await Promise.all(data.collections.map(editionCard));
 await write('collection/index.html', page({
   title: '자료집', description: '수업공방의 연도별 일반화자료집을 PDF로 열거나 내려받을 수 있습니다.', route: 'collection/', current: 'collection',
   body: `<div class="shell edition-library"><h1 class="sr-only">연도별 수업공방 자료집</h1>
-<ul class="edition-grid">${data.collections.map(editionCard).join('\n')}</ul></div>`
+<ul class="edition-grid">${editionCards.join('\n')}</ul></div>`
 }));
 
 await write('about/index.html', page({
