@@ -125,7 +125,7 @@ function resources(item) {
   if (item.status !== 'published') return '<p class="resource-pending">자료 준비 중입니다.</p>';
   return `<ul class="file-list">${item.files.map(f => `<li>
 <div><strong>${esc(f.label)}</strong><span>${esc(f.format)} · ${sizeLabel(f.bytes)}</span></div>
-<div class="file-actions">${f.format === 'PDF' ? `<a class="text-link" href="${href(f.path)}" target="_blank" rel="noopener">PDF 열기<span class="sr-only"> (새 탭)</span></a>` : ''}<a class="button" href="${href(f.path)}" download>${download} 다운로드<span class="sr-only">: ${esc(f.label)}</span></a></div>
+<div class="file-actions">${f.format === 'PDF' ? `<a class="text-link" href="${href(f.path)}" target="_blank" rel="noopener">PDF 열기<span class="sr-only"> (새 탭)</span></a>` : ''}<a class="button" href="${href(f.path)}" download${f.downloadName ? `="${esc(f.downloadName)}"` : ''}>${download} 다운로드<span class="sr-only">: ${esc(f.label)}</span></a></div>
 </li>`).join('')}</ul>`;
 }
 

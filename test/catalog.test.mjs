@@ -22,7 +22,9 @@ test('file metadata uses actual bytes and prevents absent files, traversal and f
       Object.assign(l,{status:'preparing',files:[],photos:[],planPages:[],artifacts:[],links:[],linkGroups:[],videos:[],webApps:[],materials:[]});
     }
     Object.assign(d.lessons[0],{status:'published',files:[{label:'검증용',format:'PDF',path:'files/fixture.pdf',bytes:999}]});
+    Object.assign(d.collection,{status:'published',files:[{label:'자료집',format:'PDF',path:'files/fixture.pdf'}]});
     await validateCatalog(d,temp);assert.equal(d.lessons[0].files[0].bytes,27);
+    assert.equal(d.collection.files[0].bytes,27);
     d.lessons[0].files[0].path='files/missing.pdf';await assert.rejects(validateCatalog(d,temp),/파일이 없습니다/);
     d.lessons[0].files[0].path='files/../../secret.pdf';await assert.rejects(validateCatalog(d,temp),/안전한/);
     d.lessons[0].files[0]={label:'검증용',format:'HWPX',path:'files/fixture.pdf'};await assert.rejects(validateCatalog(d,temp),/확장자와 형식/);
