@@ -3,8 +3,11 @@ import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { root, publicRoot, base, origin, esc, href, sizeLabel, loadCatalog, visibleLessons } from './catalog.mjs';
 import { createDownloadManifest, siteResourcePaths } from './downloads.mjs';
+import { loadAnalytics, analyticsTag } from './analytics.mjs';
 
 const data = await loadCatalog();
+const analytics = await loadAnalytics();
+const analyticsMarkup = analyticsTag(analytics);
 const downloads = await createDownloadManifest(data);
 const downloadUrls = new Map(downloads.files.map(file => [file.path, file.url]));
 const downloadHref = file => {
@@ -15,7 +18,7 @@ const downloadHref = file => {
 const lessons = visibleLessons(data);
 const assetVersions = Object.fromEntries(await Promise.all(['style.css', 'common.js', 'favicon.svg'].map(async name => [name, createHash('sha256').update(await readFile(path.join(publicRoot, 'assets', name))).digest('hex').slice(0, 10)])));
 const versionedAsset = name => `${href(`assets/${name}`)}?v=${assetVersions[name]}`;
-const navigationVersion = createHash('sha256').update(await readFile(new URL(import.meta.url))).update(JSON.stringify(data)).update(downloads.tag).update(JSON.stringify(assetVersions)).digest('hex').slice(0, 12);
+const navigationVersion = createHash('sha256').update(await readFile(new URL(import.meta.url))).update(JSON.stringify(data)).update(downloads.tag).update(JSON.stringify(analytics)).update(JSON.stringify(assetVersions)).digest('hex').slice(0, 12);
 const dist = path.join(root, 'dist');
 // Replace generated output only. The local source-material folder is never copied.
 if (dist !== path.join(root, 'dist')) throw new Error('Invalid output directory');
@@ -49,6 +52,7 @@ function page({ title, description, route = '', current = '', body, home = false
   const html = `<!doctype html>
 <html lang="ko"${pageClass ? ` class="${pageClass}"` : ''}><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+${analyticsMarkup}
 <title>${esc(title)} · 수업공방</title><meta name="description" content="${esc(description)}">
 <meta name="theme-color" content="#6b4b36"><link rel="canonical" href="${origin}${href(route)}">
 <meta property="og:type" content="website"><meta property="og:locale" content="ko_KR">
@@ -66,7 +70,7 @@ ${home ? `<link rel="preload" as="font" href="${href('assets/fonts/NotoSerifKR-S
 <nav aria-label="주 메뉴">${nav('about', aboutUrl, '소개', current)}${nav('library', libraryUrl, '수업자료', current)}${nav('collection', href('collection/'), '자료집', current)}</nav>
 </div></header>
 <main id="main" tabindex="-1">${body}</main>
-${home ? '' : `<footer class="site-footer"><div class="shell footer-inner"><div><a class="footer-name" href="${base}">수업공방</a><p>2026 교단지원 자료개발 교육연구회</p></div><address class="footer-contact"><strong>Contact</strong><span>JBE 메신저 전주양현중 박유진</span></address></div></footer>
+${home ? '' : `<footer class="site-footer"><div class="shell footer-inner"><div><a class="footer-name" href="${base}">수업공방</a><p>2026 교단지원 자료개발 교육연구회</p>${analytics.measurementId ? `<p><a href="${href('privacy/')}">방문 통계 및 개인정보 안내</a></p>` : ''}</div><address class="footer-contact"><strong>Contact</strong><span>JBE 메신저 전주양현중 박유진</span></address></div></footer>
 <a class="floating-back" href="${href(backHref)}" aria-label="뒤로 가기: ${backHref.startsWith('lessons/') ? '수업 페이지로 이동' : backHref.startsWith('library/') ? '수업 목록으로 이동' : '메인 페이지로 이동'}">${backArrow}<span>뒤로 가기</span></a>
 <a class="floating-home" href="${base}" aria-label="HOME: 메인 페이지로 이동" data-home><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m3 11 9-8 9 8M5 9v12h5v-7h4v7h5V9"/></svg><span>HOME</span></a>`}
 </body></html>`;
@@ -456,6 +460,20 @@ await write('about/index.html', page({
 </ol>
 </section>
 </div>`
+}));
+
+if (analytics.measurementId) await write('privacy/index.html', page({
+  title: '방문 통계 및 개인정보 안내', description: '수업공방의 Google Analytics 방문 통계와 브라우저별 수집 설정 안내.', route: 'privacy/', backHref: 'about/',
+  body: `<article class="shell reading-page privacy-notice"><h1>방문 통계 및 개인정보 안내</h1>
+<p>수업공방은 자료실의 이용 현황을 살펴보고 수업 자료를 개선하기 위해 Google Analytics 4를 사용합니다. 방문 페이지, 방문 시간, 유입 경로, 접속 기기·브라우저 등의 이용 정보를 통계로 확인하며, 방문을 구분하는 데 쿠키를 사용합니다. 통계 처리는 Google이 제공합니다.</p>
+<h2>수집 범위</h2>
+<p>방문 통계에 이름이나 연락처를 추가해 보내지 않습니다. 페이지 주소의 쿼리와 해시는 제외하고, 외부 유입 주소는 도메인만 보냅니다. 광고 개인화와 Google Signals 기능은 끄고 사용합니다. 내려받는 수업 자료와 독립 웹앱 파일에는 통계 코드를 넣지 않습니다.</p>
+<p>Google은 이 서비스를 제공하는 과정에서 접속 정보를 처리합니다. 자세한 내용은 <a href="https://policies.google.com/technologies/partner-sites?hl=ko" target="_blank" rel="noopener noreferrer">Google의 웹사이트·앱 정보 사용 안내</a>와 <a href="https://policies.google.com/privacy?hl=ko" target="_blank" rel="noopener noreferrer">Google 개인정보처리방침</a>에서 확인할 수 있습니다.</p>
+<h2>이 브라우저의 수집 설정</h2>
+<p>아래 선택은 현재 브라우저에 저장되며, 다른 기기나 브라우저에는 적용되지 않습니다. 브라우저의 사이트 저장 데이터를 지우면 선택도 초기화됩니다. 수집을 꺼도 수업 자료를 열람하고 내려받을 수 있습니다.</p>
+<p data-analytics-status role="status" aria-live="polite"></p><button class="button" type="button" data-analytics-toggle>방문 통계 수집 끄기</button>
+<noscript><p>JavaScript가 꺼져 있어 방문 통계를 수집하지 않습니다.</p></noscript>
+<p>통계 이용 문의: JBE 메신저 전주양현중 박유진</p><p>시행일: 2026년 12월 9일</p></article>`
 }));
 
 await write('404.html', page({

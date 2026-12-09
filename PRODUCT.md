@@ -20,7 +20,9 @@ Make the workshop's teaching records findable through 1부 개념 기반 탐구�
 
 ## Capabilities and Constraints
 
-Public, no login. Part jump links, static lesson URLs, collection and introduction pages, keyboard and mobile access, useful empty and 404 states. No comments, analytics, visitor uploads, admin interface or AI features.
+Public, no login. Part jump links, static lesson URLs, collection and introduction pages, keyboard and mobile access, useful empty and 404 states. No comments, visitor uploads, admin interface or AI features.
+
+On 2026-12-09 the user authorized Google Analytics 4 for website visit statistics. Collect production page visits with advertising signals disabled, normalize page URLs without cache queries or fragments, and do not track local previews or other projects. A valid measurement ID must be configured before tracking is enabled.
 
 On 2026-11-16 the user authorized publishing the five Part 1 lessons from the compiled HWPX: per-lesson reading pages, HWPX downloads and galleries of the images in 수업 장면. Part 2 and the whole collection remain in preparation. Do not invent missing resources or licenses. Verified lesson metadata may be published. The user confirmed two Part 2 projects and directed us to the Jeonbuk Education issue 71 manuscript: the Jagyeongnu science/history project and the constellation-myth history/science/art project. Grade 3 is cross-checked against the workshop's development-material leaflet.
 

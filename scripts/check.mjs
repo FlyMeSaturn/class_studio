@@ -2,7 +2,9 @@ import { readFile, readdir, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { root, base, loadCatalog, visibleLessons } from './catalog.mjs';
 import { createDownloadManifest, siteResourcePaths } from './downloads.mjs';
+import { loadAnalytics } from './analytics.mjs';
 const data=await loadCatalog();
+const analytics=await loadAnalytics();
 const downloads=await createDownloadManifest(data);
 const downloadUrls=new Set(downloads.files.map(file=>file.url));
 const dist=path.join(root,'dist');
@@ -25,6 +27,12 @@ for(const file of all){bytes+=(await stat(file)).size;if(!file.endsWith('.html')
     if(/data-share|class="hero-browse"/.test(html))failures.push(`${file}: 삭제한 주소 복사 또는 메인 바로가기 버튼이 남아 있습니다.`);
   }
   if(/notion\.com|OneDrive|C:\\Users|010-\d/.test(html))failures.push(`${file}: 비공개 출처 또는 로컬 정보 노출`);
+  if(!path.relative(dist,file).replaceAll('\\','/').startsWith('files/')){
+    const tags=(html.match(/data-analytics="ga4"/g)||[]).length;
+    if(tags!==(analytics.measurementId?1:0))failures.push(`${file}: 방문 통계 태그는 설정에 맞게 한 번만 포함해야 합니다.`);
+    if(analytics.measurementId&&!html.includes(`data-measurement-id="${analytics.measurementId}"`))failures.push(`${file}: 방문 통계 측정 ID가 다릅니다.`);
+    if(analytics.measurementId&&file!==path.join(dist,'index.html')&&!html.includes(`${base}privacy/`))failures.push(`${file}: 방문 통계 및 개인정보 안내 링크가 필요합니다.`);
+  }
   if(!app)for(const [anchor] of html.matchAll(/<a\b[^>]*\sdownload(?:[\s=>])[^>]*>/g)){
     const url=anchor.match(/\bhref="([^"]+)"/)?.[1];
     if(!downloadUrls.has(url))failures.push(`${file}: 릴리즈에 연결되지 않은 다운로드 ${url}`);

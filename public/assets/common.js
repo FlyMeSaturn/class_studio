@@ -1,4 +1,26 @@
 const pageSelect = document.querySelector('[data-page-select]');
+const analyticsToggle = document.querySelector('[data-analytics-toggle]');
+if (analyticsToggle) {
+  const status = document.querySelector('[data-analytics-status]');
+  const key = 'class_studio_analytics_disabled';
+  try {
+    const disabled = window.localStorage.getItem(key) === 'true';
+    status.textContent = disabled ? '이 브라우저에서는 방문 통계 수집을 껐습니다.' : '이 브라우저에서는 방문 통계를 수집합니다.';
+    analyticsToggle.textContent = disabled ? '방문 통계 수집 켜기' : '방문 통계 수집 끄기';
+    analyticsToggle.addEventListener('click', () => {
+      try {
+        if (disabled) window.localStorage.removeItem(key);
+        else window.localStorage.setItem(key, 'true');
+        const id = document.querySelector('[data-analytics="ga4"]')?.dataset.measurementId;
+        if (id) window[`ga-disable-${id}`] = !disabled;
+        window.location.reload();
+      } catch { status.textContent = '이 브라우저에서는 선택을 저장할 수 없습니다.'; }
+    });
+  } catch {
+    status.textContent = '브라우저의 저장 제한으로 방문 통계 수집이 중지되어 있습니다.';
+    analyticsToggle.hidden = true;
+  }
+}
 pageSelect?.addEventListener('change', () => {
   document.getElementById(pageSelect.value)?.scrollIntoView({ behavior: 'instant', block: 'start' });
 });
