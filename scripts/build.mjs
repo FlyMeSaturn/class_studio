@@ -463,7 +463,7 @@ await write('about/index.html', page({
 }));
 
 if (analytics.measurementId) await write('privacy/index.html', page({
-  title: '방문 통계 및 개인정보 안내', description: '수업공방의 Google Analytics 방문 통계와 브라우저별 수집 설정 안내.', route: 'privacy/', backHref: 'about/',
+  title: '방문 통계 및 개인정보 안내', description: '수업공방의 Google Analytics 방문 통계와 브라우저별 수집 설정 안내.', route: 'privacy/', backHref: '',
   body: `<article class="shell reading-page privacy-notice"><h1>방문 통계 및 개인정보 안내</h1>
 <p>수업공방은 자료실의 이용 현황을 살펴보고 수업 자료를 개선하기 위해 Google Analytics 4를 사용합니다. 방문 페이지, 방문 시간, 유입 경로, 접속 기기·브라우저 등의 이용 정보를 통계로 확인하며, 방문을 구분하는 데 쿠키를 사용합니다. 통계 처리는 Google이 제공합니다.</p>
 <h2>수집 범위</h2>
